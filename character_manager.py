@@ -12,6 +12,14 @@ class CharacterManager:
     def __init__(self, db: Database) -> None:
         self.db = db
 
+    async def _load_cvars(self, user_id: int, character_id: str) -> dict[str, str]:
+        async with self.db.conn.execute(
+            "SELECT name, value FROM cvars WHERE user_id=? AND character_id=?",
+            (user_id, character_id)
+        ) as cur:
+            rows = await cur.fetchall()
+        return {row["name"]: row["value"] for row in rows}
+
     async def create(self, user_id: int, character: Character) -> Character:
         if not character.character_id:
             character.character_id = Character().to_dict()["character_id"]
@@ -60,25 +68,29 @@ class CharacterManager:
             result.append((ch, bool(row["is_active"])))
         return result
 
-    async def get(
-        self, user_id: int, character_id: str
-    ) -> Optional[Character]:
+    async def get(self, user_id: int, character_id: str) -> Optional[Character]:
         async with self.db.conn.execute(
             "SELECT sheet_json FROM characters "
             "WHERE user_id=? AND character_id=?",
             (user_id, character_id),
         ) as cur:
             row = await cur.fetchone()
-        return Character.from_dict(json.loads(row["sheet_json"])) if row else None
+        if not row: return None
+        ch = Character.from_dict(json.loads(row["sheet_json"]))
+        ch.cvars = await self._load_cvars(user_id, character_id)
+        return ch
 
     async def get_active(self, user_id: int) -> Optional[Character]:
         async with self.db.conn.execute(
-            "SELECT sheet_json FROM characters "
+            "SELECT character_id, sheet_json FROM characters "
             "WHERE user_id=? AND is_active=1",
             (user_id,),
         ) as cur:
             row = await cur.fetchone()
-        return Character.from_dict(json.loads(row["sheet_json"])) if row else None
+        if not row: return None
+        ch = Character.from_dict(json.loads(row["sheet_json"]))
+        ch.cvars = await self._load_cvars(user_id, row["character_id"])
+        return ch
 
     async def set_active(self, user_id: int, character_id: str) -> bool:
         async with self.db.conn.execute(

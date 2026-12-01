@@ -34,11 +34,13 @@ class Character:
     class_: str = ""
     subclass: str = ""
     species: str = ""
-    species_choice: str = ""       # <-- NUEVO: linaje/legado/ascendencia
+    species_choice: str = ""
     background: str = ""
     alignment: str = ""
+    
     # Características
     abilities: dict[str, int] = field(default_factory=lambda: {k: 10 for k in ABILITY_NAMES})
+    
     # Derivado de clase
     hit_die: str = "d8"
     hit_dice_total: int = 1
@@ -49,22 +51,26 @@ class Character:
     )
     spellcasting_ability: str = ""
     spell_slots: dict[str, dict[str, int]] = field(default_factory=dict)
-    pact_slots: dict[str, int] | None = None  # {"slots": N, "level": L, "current": N}
+    pact_slots: dict[str, int] | None = None
+    
     # Derivado de trasfondo
     background_skills: list[str] = field(default_factory=list)
     background_tool: str = ""
     origin_feat: str = ""
     background_equipment: str = ""
+    
     # Derivado de especie
     speed: int = 30
     darkvision: int = 0
     damage_resistances: list[str] = field(default_factory=list)
     species_traits: list[str] = field(default_factory=list)
+    
     # Estado de combate
     ac: int = 10
     hp_current: int = 0
     hp_max: int = 0
     hp_temp: int = 0
+    
     # Elegido por el jugador
     skill_proficiencies: list[str] = field(default_factory=list)
     skill_expertise: list[str] = field(default_factory=list)
@@ -74,6 +80,7 @@ class Character:
     custom_counters: dict[str, dict[str, Any]] = field(default_factory=dict)
     inventory: list[dict[str, Any]] = field(default_factory=list)
     weapon_masteries: list[str] = field(default_factory=list)
+    cvars: dict[str, Any] = field(default_factory=dict)
     notes: str = ""
 
     @property
@@ -118,6 +125,8 @@ class Character:
             v[k] = score
             v[f"{k}Mod"] = ability_modifier(score)
             v[f"{k}Save"] = self.save_modifier(k)
+            
+        v.update(self.cvars)
         return v
 
     def to_dict(self) -> dict[str, Any]:
@@ -172,5 +181,6 @@ class Character:
             custom_counters=dict(d.get("custom_counters") or {}),
             inventory=list(d.get("inventory") or []),
             weapon_masteries=list(d.get("weapon_masteries") or []),
+            cvars=dict(d.get("cvars") or {}),
             notes=str(d.get("notes", "")),
         )
