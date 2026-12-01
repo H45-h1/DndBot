@@ -9,6 +9,7 @@ import discord
 from discord.ext import commands
 from dotenv import load_dotenv
 
+from character_manager import CharacterManager
 from db.connection import Database
 
 load_dotenv()
@@ -16,9 +17,12 @@ TOKEN = os.getenv("DISCORD_TOKEN")
 PREFIX = os.getenv("DISCORD_PREFIX", "!")
 DB_PATH = os.getenv("DATABASE_PATH", "bot.db")
 
-INITIAL_COGS = ["cogs.dice"]
+INITIAL_COGS = ["cogs.dice", "cogs.characters", "cogs.checks"]
 
-logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s")
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
+)
 log = logging.getLogger("avrae_clone")
 
 
@@ -28,10 +32,12 @@ class DnDBot(commands.Bot):
         intents.message_content = True
         super().__init__(command_prefix=PREFIX, intents=intents, help_command=None)
         self.db = Database(DB_PATH)
+        self.char_manager: CharacterManager | None = None
         self._synced = False
 
     async def setup_hook(self) -> None:
         await self.db.connect()
+        self.char_manager = CharacterManager(self.db)
         for cog in INITIAL_COGS:
             await self.load_extension(cog)
             log.info("Loaded cog: %s", cog)

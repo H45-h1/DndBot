@@ -8,6 +8,7 @@ from discord.ext import commands
 from dice_engine import Advantage, DiceEngine
 from parsers.flags import parse_args
 from utils.embeds import roll_embed
+from utils.variables import resolve_braces
 
 
 def _adv_from_flags(parsed: dict) -> Advantage:
@@ -31,23 +32,36 @@ class Dice(commands.Cog):
         self.bot = bot
         self.engine = DiceEngine()
 
-    # ---- Prefix: !roll ------------------------------------------------------
+    async def _resolve_variables(self, author_id: int, expr: str) -> str:
+        if "{" not in expr:
+            return expr
+        manager = getattr(self.bot, "char_manager", None)
+        if manager is None:
+            return expr
+        char = await manager.get_active(author_id)
+        if char is None:
+            raise ValueError(
+                "No active character to resolve `{...}` variables. "
+                "Use `!char switch <id>` first."
+            )
+        return resolve_braces(expr, char.resolve_variables())
+
     @commands.command(name="roll", aliases=["r"])
     async def roll_prefix(self, ctx: commands.Context, *, args: str = "") -> None:
         parsed = parse_args(args)
         expression = _build_expression(parsed)
         adv = _adv_from_flags(parsed)
         try:
+            expression = await self._resolve_variables(ctx.author.id, expression)
             result = self.engine.roll(expression, advantage=adv)
         except ValueError as exc:
             await ctx.reply(f"❌ {exc}")
             return
         await ctx.reply(embed=roll_embed(result, ctx.author))
 
-    # ---- Slash: /roll -------------------------------------------------------
     @app_commands.command(name="roll", description="Roll a dice expression.")
     @app_commands.describe(
-        dice="Dice expression (e.g. 1d20+5, 4d6kh3, 2d6! )",
+        dice="Dice expression (e.g. 1d20+5, 4d6kh3, 2d6!)",
         advantage="Roll with advantage",
         disadvantage="Roll with disadvantage",
         bonus="Extra flat modifier added to the total",
@@ -60,16 +74,27 @@ class Dice(commands.Cog):
         disadvantage: bool = False,
         bonus: str | None = None,
     ) -> None:
-        adv = Advantage.ADV if advantage else (Advantage.DIS if disadvantage else Advantage.NONE)
+        adv = (
+            Advantage.ADV
+            if advantage
+            else (Advantage.DIS if disadvantage else Advantage.NONE)
+        )
         expression = dice
         if bonus:
             expression = f"({expression}) + ({bonus})"
         try:
+            expression = await self._resolve_variables(
+                interaction.user.id, expression
+            )
             result = self.engine.roll(expression, advantage=adv)
         except ValueError as exc:
-            await interaction.response.send_message(f"❌ {exc}", ephemeral=True)
+            await interaction.response.send_message(
+                f"❌ {exc}", ephemeral=True
+            )
             return
-        await interaction.response.send_message(embed=roll_embed(result, interaction.user))
+        await interaction.response.send_message(
+            embed=roll_embed(result, interaction.user)
+        )
 
 
 async def setup(bot: commands.Bot) -> None:
