@@ -1,4 +1,4 @@
-"""cogs/characters.py — Comandos de hoja (PHB 2024 + elecciones de especie)."""
+"""cogs/characters.py — Comandos de hoja (PHB 2024 + idiomas)."""
 from __future__ import annotations
 
 import asyncio
@@ -18,6 +18,7 @@ from data.constants import (
     ABILITY_NAMES, CLASS_PRIORITY, POINT_BUY_BUDGET, STANDARD_ARRAY,
     normalize_ability,
 )
+from data.locales import t
 from dice_engine import DiceEngine
 from models.builder import (
     apply_ac_default, apply_asi_from_background, apply_background,
@@ -43,21 +44,19 @@ class Characters(commands.Cog):
     # ------------------------------------------------------------------
     @commands.group(name="char", invoke_without_command=True)
     async def char_group(self, ctx: commands.Context) -> None:
+        lang = await self.bot.get_user_lang(ctx.author.id)
         await ctx.reply(
-            "**Character commands (PHB 2024)**\n"
-            "`!char create [name]` — wizard (class→species→choice→background→abilities→ASI)\n"
-            "`!char quick <name> <class> <species> <background> [level]` — no interaction\n"
-            "`!char import <json>` / attach .json\n"
-            "`!char export [id]`\n"
-            "`!char list` · `!char sheet [id]` · `!char switch <id>` · `!char delete <id>`\n"
-            "`!char hp [N|+N|-N]` · `!char temp N` · `!char slot <lvl> [+/-N]` · `!char counter <name> [+/-N]`\n"
-            "`!char rebuild` — re-derive class/species/background\n"
-            "`!char setclass <cls>` · `!char setspecies <sp>` · `!char setbackground <bg>`\n"
-            "`!char specieschoice [key]` — set/show lineage/legacy/ancestry\n"
-            "`!char levelup` · `!char subclass <name>` · `!char asi ...`"
+            "**Character Commands**\n"
+            "`!char create` · `!char quick` · `!char import` / `!char export`\n"
+            "`!char list` · `!char sheet` · `!char switch` · `!char delete`\n"
+            "`!char hp` · `!char temp` · `!char slot` · `!char counter`\n"
+            "`!char rebuild` · `!char setclass` · `!char setspecies` · `!char setbackground`\n"
+            "`!char specieschoice` · `!char levelup` · `!char subclass`\n"
+            "`!char atk add/remove/list` · `!char spell add/remove/list`"
         )
 
     async def _prompt(self, ctx, text, *, allow_empty=False, default=""):
+        lang = await self.bot.get_user_lang(ctx.author.id)
         await ctx.reply(text)
         try:
             msg = await self.bot.wait_for(
@@ -66,11 +65,11 @@ class Characters(commands.Cog):
                 timeout=WIZARD_TIMEOUT,
             )
         except asyncio.TimeoutError:
-            await ctx.reply("⏱️ Wizard timed out. Run `!char create` again.")
+            await ctx.reply(t(lang, "wiz_timeout"))
             return None
         content = msg.content.strip()
         if content.lower() in ("cancel", "exit", "quit"):
-            await ctx.reply("❌ Wizard cancelled.")
+            await ctx.reply(t(lang, "wiz_cancelled"))
             return None
         if not content:
             return default if allow_empty else None
@@ -83,13 +82,16 @@ class Characters(commands.Cog):
     # ------------------------------------------------------------------
     @char_group.command(name="create")
     async def char_create(self, ctx, *, name: Optional[str] = None):
+        lang = await self.bot.get_user_lang(ctx.author.id)
+        await ctx.reply(t(lang, "wiz_start"))
+
         if not name:
-            name = await self._prompt(ctx, "**1/7 · Name?**")
+            name = await self._prompt(ctx, t(lang, "wiz_name"))
             if not name: return
 
         # Clase
-        await ctx.reply(f"**2/7 · Class** — one of:\n{self._list_choices(CLASSES)}")
-        raw = await self._prompt(ctx, "Class (EN or ES):")
+        await ctx.reply(t(lang, "wiz_class", options=self._list_choices(CLASSES)))
+        raw = await self._prompt(ctx, t(lang, "wiz_class_prompt"))
         if not raw: return
         cls = resolve_class(raw)
         if not cls:
@@ -97,25 +99,21 @@ class Characters(commands.Cog):
             return
 
         # Especie
-        await ctx.reply(f"**3/7 · Species** — one of:\n{self._list_choices(SPECIES)}")
-        raw = await self._prompt(ctx, "Species (EN or ES):")
+        await ctx.reply(t(lang, "wiz_species", options=self._list_choices(SPECIES)))
+        raw = await self._prompt(ctx, t(lang, "wiz_species_prompt"))
         if not raw: return
         sp = resolve_species(raw)
         if not sp:
             await ctx.reply(f"❌ Unknown species `{raw}`.")
             return
 
-        # Elección de especie (linaje/legado/ascendencia)
+        # Elección de especie
         species_choice = ""
         sp_data = SPECIES[sp]
         if sp_data.choices:
-            options = ", ".join(
-                f"`{k}` ({v.name_es})" for k, v in sp_data.choices.items()
-            )
-            await ctx.reply(
-                f"**3b · {sp_data.choice_label}** for {sp_data.name_es}:\n{options}"
-            )
-            raw = await self._prompt(ctx, f"{sp_data.choice_label} (key):")
+            options = ", ".join(f"`{k}` ({v.name_es})" for k, v in sp_data.choices.items())
+            await ctx.reply(t(lang, "wiz_species_choice", label=sp_data.choice_label, species=sp_data.name_es, options=options))
+            raw = await self._prompt(ctx, t(lang, "wiz_species_choice_prompt", label=sp_data.choice_label))
             if not raw: return
             raw = raw.strip().lower()
             if raw not in sp_data.choices:
@@ -124,8 +122,8 @@ class Characters(commands.Cog):
             species_choice = raw
 
         # Trasfondo
-        await ctx.reply(f"**4/7 · Background** — one of:\n{self._list_choices(BACKGROUNDS)}")
-        raw = await self._prompt(ctx, "Background (EN or ES):")
+        await ctx.reply(t(lang, "wiz_bg", options=self._list_choices(BACKGROUNDS)))
+        raw = await self._prompt(ctx, t(lang, "wiz_bg_prompt"))
         if not raw: return
         bg = resolve_background(raw)
         if not bg:
@@ -133,7 +131,7 @@ class Characters(commands.Cog):
             return
 
         # Nivel
-        raw = await self._prompt(ctx, "**5/7 · Level** (1–20, default 1):", allow_empty=True, default="1")
+        raw = await self._prompt(ctx, t(lang, "wiz_level"), allow_empty=True, default="1")
         if raw is None: return
         try:
             level = max(1, min(20, int(raw)))
@@ -142,14 +140,8 @@ class Characters(commands.Cog):
             return
 
         # Método de características
-        await ctx.reply(
-            "**6/7 · Ability scores** — method:\n"
-            "`standard` → 15, 14, 13, 12, 10, 8\n"
-            "`pointbuy` → 27 points (8–15 each)\n"
-            "`roll` → 4d6kh1 × 6\n"
-            "`manual` → you type 6 numbers"
-        )
-        method = await self._prompt(ctx, "Method:")
+        await ctx.reply(t(lang, "wiz_method"))
+        method = await self._prompt(ctx, t(lang, "wiz_method_prompt"))
         if not method: return
         method = method.lower()
 
@@ -166,10 +158,7 @@ class Characters(commands.Cog):
                 abilities = self._apply_custom_order(order_raw, list(STANDARD_ARRAY))
                 if not abilities: return
         elif method == "pointbuy":
-            await ctx.reply(
-                "Enter six scores STR DEX CON INT WIS CHA, each 8–15, total cost ≤ 27.\n"
-                "Costs: 8=0 9=1 10=2 11=3 12=4 13=5 14=7 15=9"
-            )
+            await ctx.reply("Enter six scores STR DEX CON INT WIS CHA, each 8–15, total cost ≤ 27.")
             raw = await self._prompt(ctx, "Six scores (e.g. `15 14 13 12 10 8`):")
             if not raw: return
             try:
@@ -195,9 +184,7 @@ class Characters(commands.Cog):
                 abilities = self._apply_custom_order(order_raw, rolls)
                 if not abilities: return
         elif method == "manual":
-            raw = await self._prompt(
-                ctx, "Six scores STR DEX CON INT WIS CHA (3–18, `16 14 13 12 10 8`):"
-            )
+            raw = await self._prompt(ctx, "Six scores STR DEX CON INT WIS CHA (3–18, `16 14 13 12 10 8`):")
             if not raw: return
             try:
                 nums = [int(x) for x in raw.replace(",", " ").split()]
@@ -213,15 +200,11 @@ class Characters(commands.Cog):
 
         # ASI
         bg_data = BACKGROUNDS[bg]
-        await ctx.reply(
-            f"**7/7 · Background ASI** ({bg_data.name_es})\n"
-            "Type `+2 str +1 dex` or `+1 str +1 dex +1 con`."
-        )
-        asi_raw = await self._prompt(ctx, "ASI:")
+        await ctx.reply(t(lang, "wiz_asi", bg=bg_data.name_es))
+        asi_raw = await self._prompt(ctx, t(lang, "wiz_asi_prompt"))
         if not asi_raw: return
         dist = self._parse_asi(asi_raw)
-        if dist is None:
-            return
+        if dist is None: return
 
         # Construir
         ch = Character(name=name, level=level, abilities=abilities)
@@ -243,7 +226,7 @@ class Characters(commands.Cog):
         except ValueError as exc:
             await ctx.reply(f"❌ {exc}")
             return
-        await ctx.reply(embed=character_sheet_embed(ch, is_active=True))
+        await ctx.reply(embed=character_sheet_embed(ch, is_active=True, lang=lang))
 
     def _parse_asi(self, raw: str) -> list[tuple[str, int]] | None:
         pattern = re.compile(r"([+-]?\d+)\s*([a-zA-Z]+)")
@@ -263,16 +246,14 @@ class Characters(commands.Cog):
 
     # ------------------------------------------------------------------
     @char_group.command(name="quick")
-    async def char_quick(
-        self, ctx, name: str, class_key: str, species_key: str, bg_key: str, level: int = 1
-    ):
+    async def char_quick(self, ctx, name: str, class_key: str, species_key: str, bg_key: str, level: int = 1):
+        lang = await self.bot.get_user_lang(ctx.author.id)
         cls = resolve_class(class_key); sp = resolve_species(species_key); bg = resolve_background(bg_key)
         if not cls or not sp or not bg:
             await ctx.reply("❌ Unknown class, species, or background.")
             return
         abilities = assign_scores_by_priority(list(STANDARD_ARRAY), cls)
         ch = Character(name=name, level=max(1, min(20, level)), abilities=abilities)
-        # Auto-pick first species choice (user can change with !char specieschoice)
         sp_choice = next(iter(SPECIES[sp].choices)) if SPECIES[sp].choices else None
         try:
             apply_class(ch, cls)
@@ -298,6 +279,7 @@ class Characters(commands.Cog):
     # ------------------------------------------------------------------
     @char_group.command(name="import")
     async def char_import(self, ctx, *, json_text: str = ""):
+        lang = await self.bot.get_user_lang(ctx.author.id)
         if ctx.message.attachments:
             att = ctx.message.attachments[0]
             if att.size > 200_000:
@@ -324,10 +306,11 @@ class Characters(commands.Cog):
 
     @char_group.command(name="export")
     async def char_export(self, ctx, character_id: Optional[str] = None):
+        lang = await self.bot.get_user_lang(ctx.author.id)
         ch = await (self.manager.get(ctx.author.id, character_id) if character_id
                     else self.manager.get_active(ctx.author.id))
         if not ch:
-            await ctx.reply("❌ Character not found.")
+            await ctx.reply(t(lang, "char_not_found"))
             return
         payload = json.dumps(ch.to_dict(), indent=2, ensure_ascii=False)
         if len(payload) + 10 < 1900:
@@ -338,6 +321,7 @@ class Characters(commands.Cog):
 
     @char_group.command(name="list")
     async def char_list(self, ctx):
+        lang = await self.bot.get_user_lang(ctx.author.id)
         entries = await self.manager.list_all(ctx.author.id)
         if not entries:
             await ctx.reply("No characters yet. Try `!char create`.")
@@ -359,6 +343,7 @@ class Characters(commands.Cog):
         await ctx.reply(embed=embed)
 
     async def _show_sheet(self, user_id: int, cid: Optional[str]) -> Optional[discord.Embed]:
+        lang = await self.bot.get_user_lang(user_id)
         if cid:
             ch = await self.manager.get(user_id, cid)
             active = await self.manager.get_active(user_id)
@@ -366,13 +351,14 @@ class Characters(commands.Cog):
         else:
             ch = await self.manager.get_active(user_id)
             is_active = True
-        return character_sheet_embed(ch, is_active=is_active) if ch else None
+        return character_sheet_embed(ch, is_active=is_active, lang=lang) if ch else None
 
     @char_group.command(name="sheet")
     async def char_sheet(self, ctx, character_id: Optional[str] = None):
+        lang = await self.bot.get_user_lang(ctx.author.id)
         embed = await self._show_sheet(ctx.author.id, character_id)
         if embed is None:
-            await ctx.reply("❌ Character not found.")
+            await ctx.reply(t(lang, "char_not_found"))
             return
         await ctx.reply(embed=embed)
 
@@ -390,9 +376,10 @@ class Characters(commands.Cog):
 
     # ------------------------------------------------------------------
     async def _active_or_reply(self, ctx) -> Optional[Character]:
+        lang = await self.bot.get_user_lang(ctx.author.id)
         ch = await self.manager.get_active(ctx.author.id)
         if not ch:
-            await ctx.reply("❌ No active character.")
+            await ctx.reply(t(lang, "no_active_char"))
         return ch
 
     @char_group.command(name="hp")
@@ -478,7 +465,7 @@ class Characters(commands.Cog):
         if not ch: return
         full_rebuild(ch)
         await self.manager.update(ctx.author.id, ch)
-        await ctx.reply(embed=character_sheet_embed(ch, is_active=True))
+        await self.char_sheet(ctx)
 
     @char_group.command(name="setclass")
     async def char_setclass(self, ctx, *, raw: str):
@@ -499,7 +486,6 @@ class Characters(commands.Cog):
         ch = await self._active_or_reply(ctx)
         if not ch: return
         try:
-            # Preserve current choice only if it exists in the new species
             sp_key = resolve_species(raw)
             if sp_key is None:
                 raise ValueError(f"Unknown species: {raw}")
@@ -526,7 +512,6 @@ class Characters(commands.Cog):
             return
         await ctx.reply(f"✅ Background → **{BACKGROUNDS[ch.background].name_es}**.")
 
-    # --- NUEVO COMANDO: specieschoice --------------------------------
     @char_group.command(name="specieschoice")
     async def char_specieschoice(self, ctx, *, raw: str = ""):
         ch = await self._active_or_reply(ctx)
@@ -541,9 +526,7 @@ class Characters(commands.Cog):
         if not raw:
             current = f"`{ch.species_choice}` ({sp.choices[ch.species_choice].name_es})" if ch.species_choice else "(none)"
             options = ", ".join(f"`{k}` ({v.name_es})" for k, v in sp.choices.items())
-            await ctx.reply(
-                f"**{sp.name_es} {sp.choice_label}**: {current}\nOptions: {options}"
-            )
+            await ctx.reply(f"**{sp.name_es} {sp.choice_label}**: {current}\nOptions: {options}")
             return
         raw = raw.strip().lower()
         if raw not in sp.choices:
@@ -567,16 +550,11 @@ class Characters(commands.Cog):
         set_level(ch, ch.level + 1)
         ch.hit_dice_remaining = ch.hit_dice_total
         await self.manager.update(ctx.author.id, ch)
-        await ctx.reply(
-            f"⬆️ **{ch.name}** → level **{ch.level}**! HP max {ch.hp_max}, prof +{ch.prof_bonus}."
-        )
+        await ctx.reply(f"⬆️ **{ch.name}** → level **{ch.level}**! HP max {ch.hp_max}, prof +{ch.prof_bonus}.")
         if ch.class_ and CLASSES[ch.class_].subclass_level == ch.level and not ch.subclass:
             options = subclass_options(ch.class_)
             if options:
-                await ctx.reply(
-                    "🎓 Subclass time! Options:\n" + "\n".join(f"• {o}" for o in options) +
-                    "\nUse `!char subclass <name>`."
-                )
+                await ctx.reply("🎓 Subclass time! Options:\n" + "\n".join(f"• {o}" for o in options) + "\nUse `!char subclass <name>`.")
 
     @char_group.command(name="subclass")
     async def char_subclass(self, ctx, *, name: str):
@@ -592,34 +570,6 @@ class Characters(commands.Cog):
         ch.subclass = match
         await self.manager.update(ctx.author.id, ch)
         await ctx.reply(f"✅ Subclass → **{match}**.")
-
-    # ------------------------------------------------------------------
-    @app_commands.command(name="sheet", description="Show your active character.")
-    async def sheet_slash(self, interaction: discord.Interaction):
-        embed = await self._show_sheet(interaction.user.id, None)
-        if embed is None:
-            await interaction.response.send_message("❌ No active character.", ephemeral=True)
-            return
-        await interaction.response.send_message(embed=embed)
-
-    @app_commands.command(name="list", description="List your characters.")
-    async def list_slash(self, interaction: discord.Interaction):
-        entries = await self.manager.list_all(interaction.user.id)
-        if not entries:
-            await interaction.response.send_message("No characters yet.", ephemeral=True)
-            return
-        lines = []
-        for ch, active in entries:
-            cls = CLASSES.get(ch.class_)
-            cls_name = cls.name_es if cls else "?"
-            sp = SPECIES.get(ch.species)
-            sp_disp = sp.name_es if sp else "?"
-            if sp and ch.species_choice and ch.species_choice in sp.choices:
-                sp_disp += f" ({sp.choices[ch.species_choice].name_es})"
-            lines.append(f"{'★' if active else ' '} `{ch.character_id}` — **{ch.name}** ({cls_name} {ch.level} · {sp_disp})")
-        embed = discord.Embed(title="Your Characters", description="\n".join(lines), color=0x5865F2)
-        embed.set_footer(text="★ = active")
-        await interaction.response.send_message(embed=embed)
 
     # ------------------------------------------------------------------
     # !char atk  (attack builder)
@@ -638,7 +588,6 @@ class Characters(commands.Cog):
     async def char_atk_add(self, ctx, *, args: str = ""):
         from data.weapons import WEAPONS, resolve_weapon
         from parsers.flags import parse_args
-        from models.builder import full_rebuild
 
         ch = await self._active_or_reply(ctx)
         if not ch: return
@@ -649,7 +598,6 @@ class Characters(commands.Cog):
             return
         query = " ".join(parsed["positional"])
 
-        # Try SRD lookup
         base = None
         key = resolve_weapon(query)
         if key:
@@ -664,22 +612,14 @@ class Characters(commands.Cog):
                 "mastery": None,
             }
 
-        # Overrides
-        if "damage" in parsed["flags"]:
-            base["damage"] = parsed["flags"]["damage"]
-        if "type" in parsed["flags"]:
-            base["damage_type"] = parsed["flags"]["type"]
-        if "ability" in parsed["flags"]:
-            base["_forced_ability"] = parsed["flags"]["ability"]
-        if "magic" in parsed["flags"]:
-            base["magic_bonus"] = int(parsed["flags"]["magic"])
-        if "mastery" in parsed["flags"]:
-            base["mastery"] = parsed["flags"]["mastery"]
+        if "damage" in parsed["flags"]: base["damage"] = parsed["flags"]["damage"]
+        if "type" in parsed["flags"]: base["damage_type"] = parsed["flags"]["type"]
+        if "ability" in parsed["flags"]: base["_forced_ability"] = parsed["flags"]["ability"]
+        if "magic" in parsed["flags"]: base["magic_bonus"] = int(parsed["flags"]["magic"])
+        if "mastery" in parsed["flags"]: base["mastery"] = parsed["flags"]["mastery"]
 
-        # Remove key (will use as dict only)
-        base.pop("_forced_ability", None)  # user ability override goes through !attack --ability
+        base.pop("_forced_ability", None)
 
-        # Check for duplicate
         for a in ch.attacks:
             if a.get("name", "").lower() == base["name"].lower():
                 await ctx.reply(f"⚠️ Attack `{base['name']}` already exists. Remove it first.")
@@ -687,10 +627,7 @@ class Characters(commands.Cog):
 
         ch.attacks.append(base)
         await self.manager.update(ctx.author.id, ch)
-        await ctx.reply(
-            f"✅ Added attack **{base['name']}** — {base['damage']} {base['damage_type']}"
-            + (f" · mastery {base['mastery']}" if base.get("mastery") else "")
-        )
+        await ctx.reply(f"✅ Added attack **{base['name']}** — {base['damage']} {base['damage_type']}" + (f" · mastery {base['mastery']}" if base.get("mastery") else ""))
 
     @char_atk.command(name="remove")
     async def char_atk_remove(self, ctx, *, name: str):
@@ -714,10 +651,8 @@ class Characters(commands.Cog):
         lines = []
         for a in ch.attacks:
             line = f"• **{a.get('name')}** — {a.get('damage')} {a.get('damage_type')}"
-            if a.get("mastery"):
-                line += f" · {a['mastery']}"
-            if a.get("magic_bonus"):
-                line += f" · +{a['magic_bonus']}"
+            if a.get("mastery"): line += f" · {a['mastery']}"
+            if a.get("magic_bonus"): line += f" · +{a['magic_bonus']}"
             lines.append(line)
         await ctx.reply("\n".join(lines))
 
@@ -749,11 +684,9 @@ class Characters(commands.Cog):
 
         key = resolve_spell(query)
         if key:
-            # Copy from SRD (with "key" attached for !cast)
             spell = dict(SPELLS[key])
             spell["key"] = key
         else:
-            # Custom
             spell = {
                 "name": query,
                 "key": query.lower().replace(" ", "_"),
@@ -774,10 +707,8 @@ class Characters(commands.Cog):
                 "condition": parsed["flags"].get("condition"),
                 "description": parsed["flags"].get("desc", ""),
             }
-            if "damage" in parsed["flags"]:
-                spell["damage"] = parsed["flags"]["damage"]
-            if "heal" in parsed["flags"]:
-                spell["heal"] = parsed["flags"]["heal"]
+            if "damage" in parsed["flags"]: spell["damage"] = parsed["flags"]["damage"]
+            if "heal" in parsed["flags"]: spell["heal"] = parsed["flags"]["heal"]
             if "save" in parsed["flags"]:
                 spell["attack_type"] = "save"
                 spell["save_ability"] = parsed["flags"]["save"]
@@ -824,6 +755,36 @@ class Characters(commands.Cog):
             label = "Cantrips" if lvl == 0 else f"Level {lvl}"
             lines.append(f"**{label}**: " + ", ".join(by_level[lvl]))
         await ctx.reply("\n".join(lines))
+
+    # ------------------------------------------------------------------
+    @app_commands.command(name="sheet", description="Show your active character.")
+    async def sheet_slash(self, interaction: discord.Interaction):
+        embed = await self._show_sheet(interaction.user.id, None)
+        if embed is None:
+            lang = await self.bot.get_user_lang(interaction.user.id)
+            await interaction.response.send_message(t(lang, "no_active_char"), ephemeral=True)
+            return
+        await interaction.response.send_message(embed=embed)
+
+    @app_commands.command(name="list", description="List your characters.")
+    async def list_slash(self, interaction: discord.Interaction):
+        entries = await self.manager.list_all(interaction.user.id)
+        if not entries:
+            await interaction.response.send_message("No characters yet.", ephemeral=True)
+            return
+        lines = []
+        for ch, active in entries:
+            cls = CLASSES.get(ch.class_)
+            cls_name = cls.name_es if cls else "?"
+            sp = SPECIES.get(ch.species)
+            sp_disp = sp.name_es if sp else "?"
+            if sp and ch.species_choice and ch.species_choice in sp.choices:
+                sp_disp += f" ({sp.choices[ch.species_choice].name_es})"
+            lines.append(f"{'★' if active else ' '} `{ch.character_id}` — **{ch.name}** ({cls_name} {ch.level} · {sp_disp})")
+        embed = discord.Embed(title="Your Characters", description="\n".join(lines), color=0x5865F2)
+        embed.set_footer(text="★ = active")
+        await interaction.response.send_message(embed=embed)
+
 
 async def setup(bot: commands.Bot) -> None:
     await bot.add_cog(Characters(bot))

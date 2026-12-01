@@ -25,7 +25,8 @@ INITIAL_COGS = [
     "cogs.checks", 
     "cogs.actions", 
     "cogs.combat", 
-    "cogs.aliases"
+    "cogs.aliases",
+    "cogs.settings"
 ]
 
 logging.basicConfig(
@@ -45,6 +46,21 @@ class DnDBot(commands.Bot):
         self.combat_tracker: CombatTracker | None = None
         self.alias_manager: AliasManager | None = None
         self._synced = False
+        self._lang_cache: dict[int, str] = {}
+
+    async def get_user_lang(self, user_id: int) -> str:
+        """Obtiene el idioma del usuario, usando caché en memoria."""
+        if user_id in self._lang_cache:
+            return self._lang_cache[user_id]
+        
+        async with self.db.conn.execute(
+            "SELECT lang FROM user_settings WHERE user_id=?", (user_id,)
+        ) as cur:
+            row = await cur.fetchone()
+        
+        lang = row["lang"] if row else "en"
+        self._lang_cache[user_id] = lang
+        return lang
 
     async def setup_hook(self) -> None:
         await self.db.connect()

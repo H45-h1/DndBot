@@ -1,11 +1,4 @@
-"""db/connection.py — Async SQLite connection manager.
-
-Schema covers every phase:
-    characters   - user-owned character JSON sheets
-    combats      - channel-scoped encounter state
-    aliases      - user/server command macros
-    cvars        - per-character custom variables
-"""
+"""db/connection.py — Async SQLite connection manager."""
 from __future__ import annotations
 
 import aiosqlite
@@ -50,8 +43,12 @@ CREATE TABLE IF NOT EXISTS cvars (
     UNIQUE(user_id, character_id, name)
 );
 
-CREATE INDEX IF NOT EXISTS idx_characters_user
-    ON characters(user_id, is_active);
+CREATE TABLE IF NOT EXISTS user_settings (
+    user_id   INTEGER PRIMARY KEY,
+    lang      TEXT NOT NULL DEFAULT 'en'
+);
+
+CREATE INDEX IF NOT EXISTS idx_characters_user ON characters(user_id, is_active);
 """
 
 

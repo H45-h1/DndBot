@@ -8,6 +8,7 @@ from data.classes import CLASSES
 from data.species import SPECIES
 from data.backgrounds import BACKGROUNDS
 from data.constants import ABILITY_NAMES, SKILL_ABILITY
+from data.locales import t
 from models.character import Character
 
 _COLOR_DEFAULT = 0x5865F2
@@ -48,9 +49,10 @@ def _species_display(character: Character) -> str:
     return label
 
 
-def character_sheet_embed(character: Character, is_active: bool = False) -> discord.Embed:
+def character_sheet_embed(character: Character, is_active: bool = False, lang: str = "en") -> discord.Embed:
     title = f"📜 {character.name}"
-    if is_active: title += " *(active)*"
+    if is_active: 
+        title += f" *{t(lang, 'sheet_active')}*"
     embed = discord.Embed(title=title, color=_COLOR_DEFAULT)
 
     cls = CLASSES.get(character.class_)
@@ -72,25 +74,26 @@ def character_sheet_embed(character: Character, is_active: bool = False) -> disc
 
     hp_line = f"{character.hp_current}/{character.hp_max} `{_hp_bar(character.hp_current, character.hp_max)}`"
     if character.hp_temp: hp_line += f" (+{character.hp_temp} temp)"
-    embed.add_field(name="HP", value=hp_line, inline=False)
+    embed.add_field(name=t(lang, "sheet_hp"), value=hp_line, inline=False)
 
-    embed.add_field(name="AC", value=str(character.ac), inline=True)
-    embed.add_field(name="Speed", value=f"{character.speed} ft", inline=True)
-    embed.add_field(name="Prof.", value=f"+{character.prof_bonus}", inline=True)
+    embed.add_field(name=t(lang, "sheet_ac"), value=str(character.ac), inline=True)
+    embed.add_field(name=t(lang, "sheet_speed"), value=f"{character.speed} ft", inline=True)
+    embed.add_field(name=t(lang, "sheet_prof"), value=f"+{character.prof_bonus}", inline=True)
+    
     if character.hit_die:
         embed.add_field(
-            name="Hit Dice",
+            name=t(lang, "sheet_hit_dice"),
             value=f"{character.hit_dice_remaining}/{character.hit_dice_total} ({character.hit_die})",
             inline=True,
         )
     if character.darkvision:
-        embed.add_field(name="Darkvision", value=f"{character.darkvision} ft", inline=True)
+        embed.add_field(name=t(lang, "sheet_darkvision"), value=f"{character.darkvision} ft", inline=True)
     if character.spellcasting_ability:
         ab = character.spellcasting_ability.upper()
         mod = character.modifier(character.spellcasting_ability)
         dc = 8 + character.prof_bonus + mod
         embed.add_field(
-            name="Spellcasting",
+            name=t(lang, "sheet_spellcasting"),
             value=f"{ab} · mod {mod:+d} · DC {dc}",
             inline=True,
         )
@@ -100,52 +103,52 @@ def character_sheet_embed(character: Character, is_active: bool = False) -> disc
         s = character.abilities.get(ab, 10)
         m = character.modifier(ab)
         ab_lines.append(f"{ab.upper():>3}  {s:>2}  ({m:+d})")
-    embed.add_field(name="Abilities", value="```\n" + "\n".join(ab_lines) + "\n```", inline=False)
+    embed.add_field(name=t(lang, "sheet_abilities"), value="```\n" + "\n".join(ab_lines) + "\n```", inline=False)
 
     save_lines = []
     for ab in ABILITY_NAMES:
         m = character.save_modifier(ab)
         marker = "★" if ab in character.save_proficiencies else " "
         save_lines.append(f"{marker} {ab.upper():>3}  {m:+d}")
-    embed.add_field(name="Saves (★)", value="```\n" + "\n".join(save_lines) + "\n```", inline=True)
+    embed.add_field(name=t(lang, "sheet_saves"), value="```\n" + "\n".join(save_lines) + "\n```", inline=True)
 
     skill_lines = []
     for skill in sorted(SKILL_ABILITY.keys()):
         m = character.skill_modifier(skill)
         marker = "◆" if skill in character.skill_expertise else ("★" if skill in character.skill_proficiencies else " ")
         skill_lines.append(f"{marker} {skill.title():<16} {m:+d}")
-    embed.add_field(name="Skills (★/◆)", value="```\n" + "\n".join(skill_lines) + "\n```", inline=True)
+    embed.add_field(name=t(lang, "sheet_skills"), value="```\n" + "\n".join(skill_lines) + "\n```", inline=True)
 
     if character.spell_slots:
         slot_lines = [f"L{lvl}: {s.get('current',0)}/{s.get('max',0)}"
                       for lvl, s in sorted(character.spell_slots.items(), key=lambda kv: int(kv[0]))]
-        embed.add_field(name="Spell Slots", value="\n".join(slot_lines), inline=True)
+        embed.add_field(name=t(lang, "sheet_slots"), value="\n".join(slot_lines), inline=True)
     if character.pact_slots:
         embed.add_field(
-            name="Pact Magic",
+            name=t(lang, "sheet_pact"),
             value=f"{character.pact_slots['slots']} × L{character.pact_slots['level']}",
             inline=True,
         )
 
     if character.feats:
         embed.add_field(
-            name="Feats",
+            name=t(lang, "sheet_feats"),
             value=", ".join(f.get("name", "?") for f in character.feats),
             inline=False,
         )
     if character.damage_resistances:
         embed.add_field(
-            name="Resistances",
+            name=t(lang, "sheet_resist"),
             value=", ".join(character.damage_resistances), inline=True,
         )
     if character.custom_counters:
         cnt = "\n".join(f"{k}: {v.get('current',0)}/{v.get('max',0)}"
                         for k, v in character.custom_counters.items())
-        embed.add_field(name="Counters", value=cnt, inline=True)
+        embed.add_field(name=t(lang, "sheet_counters"), value=cnt, inline=True)
     if character.weapon_masteries:
-        embed.add_field(name="Weapon Masteries",
+        embed.add_field(name=t(lang, "sheet_masteries"),
                         value=", ".join(character.weapon_masteries), inline=True)
     if character.notes:
-        embed.add_field(name="Notes", value=character.notes[:1024], inline=False)
+        embed.add_field(name=t(lang, "sheet_notes"), value=character.notes[:1024], inline=False)
 
     return embed

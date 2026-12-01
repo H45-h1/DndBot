@@ -6,6 +6,7 @@ import discord
 from discord.ext import commands
 
 from combat_tracker import Combatant, CombatState
+from data.locales import t
 from parsers.flags import parse_args
 
 
@@ -95,31 +96,33 @@ class Combat(commands.Cog):
 
     @init_group.command(name="begin")
     async def init_begin(self, ctx: commands.Context):
+        lang = await self.bot.get_user_lang(ctx.author.id)
         state = await self.tracker.get_state(ctx.channel.id)
         if state:
-            await ctx.reply("⚠️ Ya hay un combate activo. Usa `!init end` para terminarlo primero.")
+            await ctx.reply(t(lang, "combat_exists"))
             return
         
         new_state = CombatState(ctx.channel.id, round=1, turn_index=0, combatants=[])
         await self.tracker.save_state(new_state)
         await ctx.reply(
-            "⚔️ **¡Combate iniciado!** Añade combatientes con `!init add` o `!init madd`.",
+            t(lang, "combat_started"),
             embed=_initiative_embed(new_state), 
             view=CombatView(self.tracker, ctx.channel.id)
         )
 
     @init_group.command(name="add")
     async def init_add(self, ctx: commands.Context, initiative: int | None = None):
+        lang = await self.bot.get_user_lang(ctx.author.id)
         char = await self.bot.char_manager.get_active(ctx.author.id)
         if not char:
-            await ctx.reply("❌ No tienes un personaje activo.")
+            await ctx.reply(t(lang, "no_active_char"))
             return
         
         if initiative is None:
             dex_mod = char.modifier("dex")
             res = self.tracker.dice.roll(f"1d20{dex_mod:+d}")
             initiative = res.total
-            await ctx.reply(f"🎲 Iniciativa de **{char.name}**: {initiative} (`1d20{dex_mod:+d}`)")
+            await ctx.reply(t(lang, "init_roll", name=char.name, init=initiative, mod=dex_mod))
         
         c = Combatant(
             id=char.character_id,
@@ -163,40 +166,45 @@ class Combat(commands.Cog):
 
     @init_group.command(name="next")
     async def init_next(self, ctx: commands.Context):
+        lang = await self.bot.get_user_lang(ctx.author.id)
         state = await self.tracker.next_turn(ctx.channel.id)
         if not state:
-            await ctx.reply("❌ No hay combate activo.")
+            await ctx.reply(t(lang, "no_combat"))
             return
         await ctx.reply(embed=_initiative_embed(state), view=CombatView(self.tracker, ctx.channel.id))
 
     @init_group.command(name="show")
     async def init_show(self, ctx: commands.Context):
+        lang = await self.bot.get_user_lang(ctx.author.id)
         state = await self.tracker.get_state(ctx.channel.id)
         if not state:
-            await ctx.reply("❌ No hay combate activo.")
+            await ctx.reply(t(lang, "no_combat"))
             return
         await ctx.reply(embed=_initiative_embed(state), view=CombatView(self.tracker, ctx.channel.id))
 
     @init_group.command(name="end")
     async def init_end(self, ctx: commands.Context):
+        lang = await self.bot.get_user_lang(ctx.author.id)
         await self.tracker.end_combat(ctx.channel.id)
-        await ctx.reply("🛑 Combate terminado.")
+        await ctx.reply(t(lang, "combat_ended"))
 
     @init_group.command(name="effect")
     async def init_effect(self, ctx: commands.Context, target: str, effect_name: str, duration: int):
+        lang = await self.bot.get_user_lang(ctx.author.id)
         c, err = await self.tracker.add_effect(ctx.channel.id, target, effect_name, duration)
         if err:
-            await ctx.reply(f"❌ {err}")
+            await ctx.reply(t(lang, "target_not_found", target=target))
             return
-        await ctx.reply(f"✅ **{c.name}** ahora tiene el estado *{effect_name}* (Duración: {duration} turnos).")
+        await ctx.reply(t(lang, "target_condition", name=c.name, effect=effect_name, dur=duration))
 
     @init_group.command(name="hp")
     async def init_hp(self, ctx: commands.Context, target: str, amount: int):
+        lang = await self.bot.get_user_lang(ctx.author.id)
         c, err = await self.tracker.apply_healing(ctx.channel.id, target, amount)
         if err:
-            await ctx.reply(f"❌ {err}")
+            await ctx.reply(t(lang, "target_not_found", target=target))
             return
-        await ctx.reply(f"💗 **{c.name}**: {c.hp_current}/{c.hp_max}")
+        await ctx.reply(t(lang, "target_hp", name=c.name, hp=c.hp_current, max_hp=c.hp_max))
 
 
 async def setup(bot: commands.Bot) -> None:

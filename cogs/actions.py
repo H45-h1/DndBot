@@ -6,11 +6,12 @@ from discord import app_commands
 from discord.ext import commands
 
 from automation_engine import AutomationEngine, AttackResult, SpellResult
+from data.locales import t
 from data.spells_srd import resolve_spell
 from data.weapons import WEAPONS, resolve_weapon
 from dice_engine import Advantage, DiceEngine
 from parsers.flags import parse_args
-from utils.variables import evaluate_formula
+from utils.variables import evaluate_formula, resolve_braces
 
 
 _COLOR_DEFAULT = 0x5865F2
@@ -156,17 +157,20 @@ class Actions(commands.Cog):
 
     @commands.command(name="attack", aliases=["a", "atk"])
     async def attack(self, ctx: commands.Context, *, args: str = "") -> None:
+        lang = await self.bot.get_user_lang(ctx.author.id)
         char = await self._active(ctx.author)
         if not char:
-            await ctx.reply("❌ No tienes personaje activo.")
+            await ctx.reply(t(lang, "no_active_char"))
             return
 
         parsed = parse_args(args)
         if not parsed["positional"]:
-            await ctx.reply("Usage: `!attack <arma> [-t <target>] [-b bonus] [-d dmg]`")
+            await ctx.reply(t(lang, "usage_attack"))
             return
 
         query = " ".join(parsed["positional"])
+        query = resolve_braces(query, char.resolve_variables()) # <-- ARREGLO DE CVARS
+        
         weapon_dict, label = None, query
 
         for atk in char.attacks:
@@ -176,7 +180,7 @@ class Actions(commands.Cog):
         if weapon_dict is None:
             key = resolve_weapon(query)
             if key is None:
-                await ctx.reply(f"❌ Arma `{query}` desconocida.")
+                await ctx.reply(t(lang, "unknown_weapon", query=query))
                 return
             weapon_dict, label = WEAPONS[key], WEAPONS[key]["name"]
 
@@ -189,7 +193,7 @@ class Actions(commands.Cog):
             ability = parsed["flags"].get("ability")
             if ability in (True, None): ability = None
         except Exception as exc:
-            await ctx.reply(f"❌ {exc}")
+            await ctx.reply(t(lang, "invalid_value", raw=parsed["flags"].get("b"), exc=str(exc)))
             return
 
         try:
@@ -230,17 +234,20 @@ class Actions(commands.Cog):
 
     @commands.command(name="cast")
     async def cast(self, ctx: commands.Context, *, args: str = "") -> None:
+        lang = await self.bot.get_user_lang(ctx.author.id)
         char = await self._active(ctx.author)
         if not char:
-            await ctx.reply("❌ No tienes personaje activo.")
+            await ctx.reply(t(lang, "no_active_char"))
             return
 
         parsed = parse_args(args)
         if not parsed["positional"]:
-            await ctx.reply("Usage: `!cast <spell> [-l nivel] [-t target]`")
+            await ctx.reply(t(lang, "usage_cast"))
             return
 
         query = " ".join(parsed["positional"])
+        query = resolve_braces(query, char.resolve_variables()) # <-- ARREGLO DE CVARS
+        
         spell_key = None
         for sp in char.spells:
             if sp.get("name", "").lower() == query.lower():
@@ -250,7 +257,7 @@ class Actions(commands.Cog):
             spell_key = resolve_spell(query)
             
         if not spell_key:
-            await ctx.reply(f"❌ Conjuro `{query}` desconocido.")
+            await ctx.reply(t(lang, "unknown_spell", query=query))
             return
 
         try:
@@ -258,7 +265,7 @@ class Actions(commands.Cog):
             cast_at = int(level_raw) if level_raw and level_raw is not True else None
             bonus_hit = self._eval_bonus(char, parsed["flags"].get("b"))
         except Exception as exc:
-            await ctx.reply(f"❌ {exc}")
+            await ctx.reply(t(lang, "invalid_value", raw=parsed["flags"].get("l"), exc=str(exc)))
             return
 
         try:
