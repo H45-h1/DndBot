@@ -1,162 +1,151 @@
-"""utils/embeds.py — Discord embed builders."""
+"""utils/embeds.py — Embeds de Discord."""
 from __future__ import annotations
 
 import discord
 
 from dice_engine import Advantage, RollResult
-from models.character import (
-    ABILITY_NAMES,
-    SKILL_ABILITY,
-    Character,
-    normalize_key,
-)
+from data.classes import CLASSES
+from data.species import SPECIES
+from data.backgrounds import BACKGROUNDS
+from data.constants import ABILITY_NAMES, SKILL_ABILITY
+from models.character import Character
 
 _COLOR_DEFAULT = 0x5865F2
 _COLOR_CRIT = 0x57F287
 _COLOR_FUMBLE = 0xED4245
 
 
-def roll_embed(
-    result: RollResult, author: discord.abc.User | None = None
-) -> discord.Embed:
-    if result.crit == 1:
-        color = _COLOR_CRIT
-    elif result.crit == -1:
-        color = _COLOR_FUMBLE
-    else:
-        color = _COLOR_DEFAULT
-
+def roll_embed(result: RollResult, author: discord.abc.User | None = None) -> discord.Embed:
+    color = _COLOR_CRIT if result.crit == 1 else (_COLOR_FUMBLE if result.crit == -1 else _COLOR_DEFAULT)
     title = f"🎲 {result.expression}"
-    if result.advantage == Advantage.ADV:
-        title += "  · *Advantage*"
-    elif result.advantage == Advantage.DIS:
-        title += "  · *Disadvantage*"
-
+    if result.advantage == Advantage.ADV:  title += "  · *Advantage*"
+    elif result.advantage == Advantage.DIS: title += "  · *Disadvantage*"
     embed = discord.Embed(title=title, color=color)
-
-    breakdown = result.format_breakdown()
-    if breakdown:
-        embed.add_field(name="Dice", value=breakdown, inline=False)
-
-    total_line = f"## {result.total}"
-    if result.crit == 1:
-        total_line += "  🎯 **CRIT!**"
-    elif result.crit == -1:
-        total_line += "  💀 **CRIT MISS**"
-    embed.add_field(name="Total", value=total_line, inline=False)
-
+    if result.format_breakdown():
+        embed.add_field(name="Dice", value=result.format_breakdown(), inline=False)
+    line = f"## {result.total}"
+    if result.crit == 1:  line += "  🎯 **CRIT!**"
+    elif result.crit == -1: line += "  💀 **CRIT MISS**"
+    embed.add_field(name="Total", value=line, inline=False)
     if author is not None:
         embed.set_footer(text=f"Rolled by {author.display_name}")
     return embed
 
 
 def _hp_bar(current: int, maximum: int, width: int = 12) -> str:
-    if maximum <= 0:
-        return "—"
+    if maximum <= 0: return "—"
     filled = max(0, min(width, round(width * current / maximum)))
     return "█" * filled + "░" * (width - filled)
 
 
-def character_sheet_embed(
-    character: Character, is_active: bool = False
-) -> discord.Embed:
+def _species_display(character: Character) -> str:
+    sp = SPECIES.get(character.species)
+    if not sp:
+        return "?"
+    label = sp.name_es
+    if character.species_choice and character.species_choice in sp.choices:
+        label += f" ({sp.choices[character.species_choice].name_es})"
+    return label
+
+
+def character_sheet_embed(character: Character, is_active: bool = False) -> discord.Embed:
     title = f"📜 {character.name}"
-    if is_active:
-        title += " *(active)*"
+    if is_active: title += " *(active)*"
     embed = discord.Embed(title=title, color=_COLOR_DEFAULT)
 
-    hp_line = (
-        f"{character.hp_current}/{character.hp_max} "
-        f"`{_hp_bar(character.hp_current, character.hp_max)}`"
-    )
-    if character.hp_temp:
-        hp_line += f"  (+{character.hp_temp} temp)"
+    cls = CLASSES.get(character.class_)
+    bg = BACKGROUNDS.get(character.background)
+    ident_bits = []
+    if cls:
+        cls_bit = f"**{cls.name_es} {character.level}**"
+        if character.subclass:
+            cls_bit += f" *({character.subclass})*"
+        ident_bits.append(cls_bit)
+    if character.species:
+        ident_bits.append(_species_display(character))
+    if bg:
+        ident_bits.append(bg.name_es)
+    if ident_bits:
+        embed.description = " · ".join(ident_bits)
+    if character.alignment:
+        embed.description = (embed.description or "") + f"\n*{character.alignment}*"
+
+    hp_line = f"{character.hp_current}/{character.hp_max} `{_hp_bar(character.hp_current, character.hp_max)}`"
+    if character.hp_temp: hp_line += f" (+{character.hp_temp} temp)"
     embed.add_field(name="HP", value=hp_line, inline=False)
 
-    embed.add_field(name="Level", value=str(character.level), inline=True)
     embed.add_field(name="AC", value=str(character.ac), inline=True)
-    embed.add_field(
-        name="Speed", value=f"{character.speed} ft", inline=True
-    )
-    embed.add_field(
-        name="Prof. Bonus", value=f"+{character.prof_bonus}", inline=True
-    )
-    embed.add_field(
-        name="Hit Dice",
-        value=f"{character.hit_dice_remaining}/{character.hit_dice_total} "
-        f"({character.hit_die})",
-        inline=True,
-    )
-    embed.add_field(
-        name="ID", value=f"`{character.character_id}`", inline=True
-    )
-
-    ability_lines = []
-    for ab in ABILITY_NAMES:
-        score = character.abilities.get(ab, 10)
-        mod = character.modifier(ab)
-        ability_lines.append(f"{ab.upper():>3}  {score:>2}  ({mod:+d})")
-    embed.add_field(
-        name="Abilities",
-        value="```\n" + "\n".join(ability_lines) + "\n```",
-        inline=False,
-    )
-
-    prof_skills = {normalize_key(s) for s in character.skill_proficiencies}
-    exp_skills = {normalize_key(s) for s in character.skill_expertise}
-    skill_lines = []
-    for skill in sorted(SKILL_ABILITY.keys()):
-        mod = character.skill_modifier(skill)
-        marker = "◆" if skill in exp_skills else ("★" if skill in prof_skills else " ")
-        skill_lines.append(f"{marker} {skill.title():<16} {mod:+d}")
-    embed.add_field(
-        name="Skills (★=proficient ◆=expertise)",
-        value="```\n" + "\n".join(skill_lines) + "\n```",
-        inline=False,
-    )
-
-    save_lines = []
-    from models.character import normalize_ability
-
-    stored_saves = {normalize_ability(s) for s in character.save_proficiencies}
-    stored_saves.discard(None)
-    for ab in ABILITY_NAMES:
-        mod = character.save_modifier(ab)
-        marker = "★" if ab in stored_saves else " "
-        save_lines.append(f"{marker} {ab.upper():>3}  {mod:+d}")
-    embed.add_field(
-        name="Saves (★=proficient)",
-        value="```\n" + "\n".join(save_lines) + "\n```",
-        inline=True,
-    )
-
-    if character.spell_slots:
-        slot_lines = []
-        for lvl, slot in sorted(
-            character.spell_slots.items(), key=lambda kv: int(kv[0])
-        ):
-            cur = slot.get("current", 0)
-            mx = slot.get("max", 0)
-            slot_lines.append(f"L{lvl}: {cur}/{mx}")
+    embed.add_field(name="Speed", value=f"{character.speed} ft", inline=True)
+    embed.add_field(name="Prof.", value=f"+{character.prof_bonus}", inline=True)
+    if character.hit_die:
         embed.add_field(
-            name="Spell Slots",
-            value="\n".join(slot_lines) or "—",
+            name="Hit Dice",
+            value=f"{character.hit_dice_remaining}/{character.hit_dice_total} ({character.hit_die})",
+            inline=True,
+        )
+    if character.darkvision:
+        embed.add_field(name="Darkvision", value=f"{character.darkvision} ft", inline=True)
+    if character.spellcasting_ability:
+        ab = character.spellcasting_ability.upper()
+        mod = character.modifier(character.spellcasting_ability)
+        dc = 8 + character.prof_bonus + mod
+        embed.add_field(
+            name="Spellcasting",
+            value=f"{ab} · mod {mod:+d} · DC {dc}",
             inline=True,
         )
 
-    if character.custom_counters:
-        counter_lines = []
-        for name, cnt in character.custom_counters.items():
-            cur = cnt.get("current", 0)
-            mx = cnt.get("max", 0)
-            counter_lines.append(f"{name}: {cur}/{mx}")
+    ab_lines = []
+    for ab in ABILITY_NAMES:
+        s = character.abilities.get(ab, 10)
+        m = character.modifier(ab)
+        ab_lines.append(f"{ab.upper():>3}  {s:>2}  ({m:+d})")
+    embed.add_field(name="Abilities", value="```\n" + "\n".join(ab_lines) + "\n```", inline=False)
+
+    save_lines = []
+    for ab in ABILITY_NAMES:
+        m = character.save_modifier(ab)
+        marker = "★" if ab in character.save_proficiencies else " "
+        save_lines.append(f"{marker} {ab.upper():>3}  {m:+d}")
+    embed.add_field(name="Saves (★)", value="```\n" + "\n".join(save_lines) + "\n```", inline=True)
+
+    skill_lines = []
+    for skill in sorted(SKILL_ABILITY.keys()):
+        m = character.skill_modifier(skill)
+        marker = "◆" if skill in character.skill_expertise else ("★" if skill in character.skill_proficiencies else " ")
+        skill_lines.append(f"{marker} {skill.title():<16} {m:+d}")
+    embed.add_field(name="Skills (★/◆)", value="```\n" + "\n".join(skill_lines) + "\n```", inline=True)
+
+    if character.spell_slots:
+        slot_lines = [f"L{lvl}: {s.get('current',0)}/{s.get('max',0)}"
+                      for lvl, s in sorted(character.spell_slots.items(), key=lambda kv: int(kv[0]))]
+        embed.add_field(name="Spell Slots", value="\n".join(slot_lines), inline=True)
+    if character.pact_slots:
         embed.add_field(
-            name="Counters", value="\n".join(counter_lines), inline=True
+            name="Pact Magic",
+            value=f"{character.pact_slots['slots']} × L{character.pact_slots['level']}",
+            inline=True,
         )
 
-    if character.notes:
+    if character.feats:
         embed.add_field(
-            name="Notes", value=character.notes[:1024], inline=False
+            name="Feats",
+            value=", ".join(f.get("name", "?") for f in character.feats),
+            inline=False,
         )
+    if character.damage_resistances:
+        embed.add_field(
+            name="Resistances",
+            value=", ".join(character.damage_resistances), inline=True,
+        )
+    if character.custom_counters:
+        cnt = "\n".join(f"{k}: {v.get('current',0)}/{v.get('max',0)}"
+                        for k, v in character.custom_counters.items())
+        embed.add_field(name="Counters", value=cnt, inline=True)
+    if character.weapon_masteries:
+        embed.add_field(name="Weapon Masteries",
+                        value=", ".join(character.weapon_masteries), inline=True)
+    if character.notes:
+        embed.add_field(name="Notes", value=character.notes[:1024], inline=False)
 
     return embed

@@ -1,67 +1,14 @@
-"""models/character.py — D&D 5e character schema and helpers."""
+"""models/character.py — Modelo de personaje fiel al PHB 2024."""
 from __future__ import annotations
 
 import uuid
 from dataclasses import dataclass, field, asdict
 from typing import Any
 
-
-ABILITY_NAMES = ("str", "dex", "con", "int", "wis", "cha")
-
-ABILITY_FULL = {
-    "str": "Strength",
-    "dex": "Dexterity",
-    "con": "Constitution",
-    "int": "Intelligence",
-    "wis": "Wisdom",
-    "cha": "Charisma",
-}
-
-ABILITY_ALIASES = {
-    "str": "str", "strength": "str",
-    "dex": "dex", "dexterity": "dex",
-    "con": "con", "constitution": "con",
-    "int": "int", "intelligence": "int",
-    "wis": "wis", "wisdom": "wis",
-    "cha": "cha", "charisma": "cha",
-}
-
-# Skill -> governing ability (lowercased, spaces for hyphens/underscores)
-SKILL_ABILITY: dict[str, str] = {
-    "acrobatics": "dex",
-    "animal handling": "wis",
-    "arcana": "int",
-    "athletics": "str",
-    "deception": "cha",
-    "history": "int",
-    "insight": "wis",
-    "intimidation": "cha",
-    "investigation": "int",
-    "medicine": "wis",
-    "nature": "int",
-    "perception": "wis",
-    "performance": "cha",
-    "persuasion": "cha",
-    "religion": "int",
-    "sleight of hand": "dex",
-    "stealth": "dex",
-    "survival": "wis",
-}
-
-
-def normalize_key(text: str) -> str:
-    """Lowercase, normalize separators for skills/abilities."""
-    return text.strip().lower().replace("_", " ").replace("-", " ")
-
-
-def normalize_ability(text: str) -> str | None:
-    """Resolve 'strength' / 'str' / 'STR' -> 'str'. Returns None if unknown."""
-    key = text.strip().lower()
-    if key in ABILITY_ALIASES:
-        return ABILITY_ALIASES[key]
-    if len(key) >= 3 and key[:3] in ABILITY_ALIASES:
-        return ABILITY_ALIASES[key[:3]]
-    return None
+from data.constants import (
+    ABILITY_NAMES, HIT_DIE_AVG, SKILL_ABILITY,
+    normalize_ability, normalize_skill,
+)
 
 
 def ability_modifier(score: int) -> int:
@@ -72,33 +19,62 @@ def proficiency_bonus(level: int) -> int:
     return 2 + (level - 1) // 4
 
 
+def max_hp_for(level: int, hit_die: str, con_mod: int) -> int:
+    die_max = int(hit_die[1:])
+    per_level = max(1, HIT_DIE_AVG[hit_die] + con_mod)
+    return max(1, die_max + con_mod) + (level - 1) * per_level
+
+
 @dataclass
 class Character:
+    # Identidad
     name: str = "Unnamed"
+    character_id: str = ""
     level: int = 1
-    abilities: dict[str, int] = field(
-        default_factory=lambda: {k: 10 for k in ABILITY_NAMES}
-    )
-    skill_proficiencies: list[str] = field(default_factory=list)
-    skill_expertise: list[str] = field(default_factory=list)
-    save_proficiencies: list[str] = field(default_factory=list)
-    ac: int = 10
-    speed: int = 30
-    hp_current: int = 0
-    hp_max: int = 0
-    hp_temp: int = 0
+    class_: str = ""
+    subclass: str = ""
+    species: str = ""
+    species_choice: str = ""       # <-- NUEVO: linaje/legado/ascendencia
+    background: str = ""
+    alignment: str = ""
+    # Características
+    abilities: dict[str, int] = field(default_factory=lambda: {k: 10 for k in ABILITY_NAMES})
+    # Derivado de clase
     hit_die: str = "d8"
     hit_dice_total: int = 1
     hit_dice_remaining: int = 1
-    spell_slots: dict[str, dict[str, int]] = field(default_factory=dict)
-    custom_counters: dict[str, dict[str, Any]] = field(default_factory=dict)
-    attacks: list[dict[str, Any]] = field(default_factory=list)
-    spells: list[dict[str, Any]] = field(default_factory=list)
+    save_proficiencies: list[str] = field(default_factory=list)
     proficiencies: dict[str, list[str]] = field(
         default_factory=lambda: {"armor": [], "weapons": [], "tools": [], "languages": []}
     )
+    spellcasting_ability: str = ""
+    spell_slots: dict[str, dict[str, int]] = field(default_factory=dict)
+    pact_slots: dict[str, int] | None = None  # {"slots": N, "level": L, "current": N}
+    # Derivado de trasfondo
+    background_skills: list[str] = field(default_factory=list)
+    background_tool: str = ""
+    origin_feat: str = ""
+    background_equipment: str = ""
+    # Derivado de especie
+    speed: int = 30
+    darkvision: int = 0
+    damage_resistances: list[str] = field(default_factory=list)
+    species_traits: list[str] = field(default_factory=list)
+    # Estado de combate
+    ac: int = 10
+    hp_current: int = 0
+    hp_max: int = 0
+    hp_temp: int = 0
+    # Elegido por el jugador
+    skill_proficiencies: list[str] = field(default_factory=list)
+    skill_expertise: list[str] = field(default_factory=list)
+    feats: list[dict[str, Any]] = field(default_factory=list)
+    attacks: list[dict[str, Any]] = field(default_factory=list)
+    spells: list[dict[str, Any]] = field(default_factory=list)
+    custom_counters: dict[str, dict[str, Any]] = field(default_factory=dict)
+    inventory: list[dict[str, Any]] = field(default_factory=list)
+    weapon_masteries: list[str] = field(default_factory=list)
     notes: str = ""
-    character_id: str = ""
 
     @property
     def prof_bonus(self) -> int:
@@ -115,44 +91,34 @@ class Character:
         if a is None:
             raise ValueError(f"Unknown ability: {ability}")
         mod = self.modifier(a)
-        stored = {normalize_ability(s) for s in self.save_proficiencies}
-        stored.discard(None)
-        if a in stored:
+        if a in self.save_proficiencies:
             mod += self.prof_bonus
         return mod
 
     def skill_modifier(self, skill: str) -> int:
-        key = normalize_key(skill)
-        if key not in SKILL_ABILITY:
+        key = normalize_skill(skill)
+        if key is None:
             raise ValueError(f"Unknown skill: {skill}")
-        ability = SKILL_ABILITY[key]
-        mod = self.modifier(ability)
-        stored = {normalize_key(s) for s in self.skill_proficiencies}
-        if key in stored:
+        mod = self.modifier(SKILL_ABILITY[key])
+        if key in self.skill_proficiencies:
             mod += self.prof_bonus
-        expertise = {normalize_key(s) for s in self.skill_expertise}
-        if key in expertise:
+        if key in self.skill_expertise:
             mod += self.prof_bonus
         return mod
 
     def resolve_variables(self) -> dict[str, Any]:
-        """Variables available to `{name}` substitution in formulas."""
-        variables: dict[str, Any] = {
-            "level": self.level,
-            "prof": self.prof_bonus,
+        v: dict[str, Any] = {
+            "level": self.level, "prof": self.prof_bonus,
             "proficiency": self.prof_bonus,
-            "ac": self.ac,
-            "speed": self.speed,
-            "hp": self.hp_current,
-            "hp_max": self.hp_max,
-            "hp_temp": self.hp_temp,
+            "ac": self.ac, "speed": self.speed,
+            "hp": self.hp_current, "hp_max": self.hp_max, "hp_temp": self.hp_temp,
         }
         for k in ABILITY_NAMES:
             score = self.abilities.get(k, 10)
-            variables[k] = score
-            variables[f"{k}Mod"] = ability_modifier(score)
-            variables[f"{k}Save"] = self.save_modifier(k)
-        return variables
+            v[k] = score
+            v[f"{k}Mod"] = ability_modifier(score)
+            v[f"{k}Save"] = self.save_modifier(k)
+        return v
 
     def to_dict(self) -> dict[str, Any]:
         if not self.character_id:
@@ -161,51 +127,50 @@ class Character:
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> "Character":
-        if not isinstance(data, dict):
-            raise ValueError("Character data must be an object")
-        data = dict(data)
-        cid = str(data.get("character_id") or uuid.uuid4().hex[:8])
-
-        abilities_raw = data.get("abilities") or {
-            k: data.get(k, 10) for k in ABILITY_NAMES
-        }
-        abilities = {k: int(abilities_raw.get(k, 10)) for k in ABILITY_NAMES}
-
-        if isinstance(data.get("hp"), dict):
-            hp = data["hp"]
-            hp_current = int(hp.get("current", 0))
-            hp_max = int(hp.get("max", hp_current))
-            hp_temp = int(hp.get("temp", 0))
-        else:
-            hp_current = int(data.get("hp_current", 0))
-            hp_max = int(data.get("hp_max", hp_current))
-            hp_temp = int(data.get("hp_temp", 0))
-
-        level = int(data.get("level", 1))
-
+        d = dict(data)
+        cid = str(d.get("character_id") or uuid.uuid4().hex[:8])
+        abilities = d.get("abilities") or {k: d.get(k, 10) for k in ABILITY_NAMES}
+        abilities = {k: int(abilities.get(k, 10)) for k in ABILITY_NAMES}
         return cls(
-            name=str(data.get("name", "Unnamed")),
-            level=level,
-            abilities=abilities,
-            skill_proficiencies=list(data.get("skill_proficiencies") or []),
-            skill_expertise=list(data.get("skill_expertise") or []),
-            save_proficiencies=list(data.get("save_proficiencies") or []),
-            ac=int(data.get("ac", 10)),
-            speed=int(data.get("speed", 30)),
-            hp_current=hp_current,
-            hp_max=hp_max,
-            hp_temp=hp_temp,
-            hit_die=str(data.get("hit_die", "d8")),
-            hit_dice_total=int(data.get("hit_dice_total", level)),
-            hit_dice_remaining=int(data.get("hit_dice_remaining", level)),
-            spell_slots=dict(data.get("spell_slots") or {}),
-            custom_counters=dict(data.get("custom_counters") or {}),
-            attacks=list(data.get("attacks") or []),
-            spells=list(data.get("spells") or []),
-            proficiencies=dict(
-                data.get("proficiencies")
-                or {"armor": [], "weapons": [], "tools": [], "languages": []}
-            ),
-            notes=str(data.get("notes", "")),
+            name=str(d.get("name", "Unnamed")),
             character_id=cid,
+            level=int(d.get("level", 1)),
+            class_=str(d.get("class_", "")),
+            subclass=str(d.get("subclass", "")),
+            species=str(d.get("species", "")),
+            species_choice=str(d.get("species_choice", "")),
+            background=str(d.get("background", "")),
+            alignment=str(d.get("alignment", "")),
+            abilities=abilities,
+            hit_die=str(d.get("hit_die", "d8")),
+            hit_dice_total=int(d.get("hit_dice_total", d.get("level", 1))),
+            hit_dice_remaining=int(d.get("hit_dice_remaining", d.get("level", 1))),
+            save_proficiencies=list(d.get("save_proficiencies") or []),
+            proficiencies=dict(d.get("proficiencies") or {
+                "armor": [], "weapons": [], "tools": [], "languages": []
+            }),
+            spellcasting_ability=str(d.get("spellcasting_ability", "")),
+            spell_slots=dict(d.get("spell_slots") or {}),
+            pact_slots=d.get("pact_slots"),
+            background_skills=list(d.get("background_skills") or []),
+            background_tool=str(d.get("background_tool", "")),
+            origin_feat=str(d.get("origin_feat", "")),
+            background_equipment=str(d.get("background_equipment", "")),
+            speed=int(d.get("speed", 30)),
+            darkvision=int(d.get("darkvision", 0)),
+            damage_resistances=list(d.get("damage_resistances") or []),
+            species_traits=list(d.get("species_traits") or []),
+            ac=int(d.get("ac", 10)),
+            hp_current=int(d.get("hp_current", 0)),
+            hp_max=int(d.get("hp_max", 0)),
+            hp_temp=int(d.get("hp_temp", 0)),
+            skill_proficiencies=list(d.get("skill_proficiencies") or []),
+            skill_expertise=list(d.get("skill_expertise") or []),
+            feats=list(d.get("feats") or []),
+            attacks=list(d.get("attacks") or []),
+            spells=list(d.get("spells") or []),
+            custom_counters=dict(d.get("custom_counters") or {}),
+            inventory=list(d.get("inventory") or []),
+            weapon_masteries=list(d.get("weapon_masteries") or []),
+            notes=str(d.get("notes", "")),
         )

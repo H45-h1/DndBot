@@ -1,18 +1,18 @@
-"""cogs/checks.py — Skill checks and saving throws."""
+"""cogs/checks.py — Skill checks y saving throws (PHB 2024)."""
 from __future__ import annotations
 
 import discord
 from discord import app_commands
 from discord.ext import commands
 
-from dice_engine import Advantage, DiceEngine
-from models.character import (
+from data.constants import (
     ABILITY_FULL,
     SKILL_ABILITY,
-    Character,
     normalize_ability,
-    normalize_key,
+    normalize_skill,
 )
+from dice_engine import Advantage, DiceEngine
+from models.character import Character
 from parsers.flags import parse_args
 from utils.embeds import roll_embed
 from utils.variables import evaluate_formula
@@ -26,9 +26,7 @@ class Checks(commands.Cog):
     async def _active_character(self, user_id: int) -> Character | None:
         return await self.bot.char_manager.get_active(user_id)
 
-    async def _resolve_bonus(
-        self, character: Character, raw: str
-    ) -> int:
+    async def _resolve_bonus(self, character: Character, raw: str) -> int:
         try:
             return int(evaluate_formula(raw, character.resolve_variables()))
         except Exception as exc:
@@ -50,10 +48,9 @@ class Checks(commands.Cog):
                 "No active character. Use `!char create` or `!char switch <id>`."
             )
 
-        key = normalize_key(target)
-
         if is_save:
-            ability = normalize_ability(key)
+            # Tirada de salvación: solo acepta una característica.
+            ability = normalize_ability(target)
             if ability is None:
                 raise ValueError(
                     f"Unknown ability `{target}`. Use str/dex/con/int/wis/cha."
@@ -61,11 +58,13 @@ class Checks(commands.Cog):
             modifier = character.save_modifier(ability)
             label = f"{ABILITY_FULL[ability]} Save"
         else:
-            if key in SKILL_ABILITY:
-                modifier = character.skill_modifier(key)
-                label = key.title()
+            # Check: primero intenta como skill, luego como ability pura.
+            skill = normalize_skill(target)
+            if skill is not None:
+                modifier = character.skill_modifier(skill)
+                label = f"{skill.title()} Check"
             else:
-                ability = normalize_ability(key)
+                ability = normalize_ability(target)
                 if ability is None:
                     raise ValueError(
                         f"Unknown skill or ability `{target}`."
@@ -93,9 +92,7 @@ class Checks(commands.Cog):
 
         embed = roll_embed(result, user)
         embed.title = f"🎲 {label} — {character.name}"
-        embed.add_field(
-            name="Modifier", value=f"{modifier:+d}", inline=True
-        )
+        embed.add_field(name="Modifier", value=f"{modifier:+d}", inline=True)
         embed.add_field(
             name="Bonus", value=f"{bonus:+d}" if bonus else "—", inline=True
         )

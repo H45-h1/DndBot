@@ -17,7 +17,7 @@ TOKEN = os.getenv("DISCORD_TOKEN")
 PREFIX = os.getenv("DISCORD_PREFIX", "!")
 DB_PATH = os.getenv("DATABASE_PATH", "bot.db")
 
-INITIAL_COGS = ["cogs.dice", "cogs.characters", "cogs.checks"]
+INITIAL_COGS = ["cogs.dice", "cogs.characters", "cogs.checks", "cogs.actions"]
 
 logging.basicConfig(
     level=logging.INFO,
