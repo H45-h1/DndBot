@@ -1,0 +1,17 @@
+dnd_bot/
+├── bot.py (main entry)
+├── requirements.txt
+├── config.py (or .env)
+├── dice_engine.py
+├── parsers/
+│   ├── __init__.py
+│   └── flags.py
+├── db/
+│   ├── __init__.py
+│   └── connection.py
+├── cogs/
+│   ├── __init__.py
+│   └── dice.py
+└── utils/
+    ├── __init__.py
+    └── embeds.py
