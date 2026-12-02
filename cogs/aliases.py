@@ -1,14 +1,16 @@
-"""cogs/aliases.py — Comandos personalizados y variables (Fase 5)."""
+"""cogs/aliases.py — Comandos personalizados y variables (Fase 5 + 8)."""
 from __future__ import annotations
 
 import discord
 from discord.ext import commands
 from db.connection import Database
+from data.locales import t
 
 class AliasManager:
     def __init__(self, db: Database) -> None:
         self.db = db
 
+    # --- Alias de Usuario ---
     async def get_alias(self, user_id: int, guild_id: int, name: str) -> str | None:
         async with self.db.conn.execute(
             "SELECT body FROM aliases WHERE user_id=? AND guild_id=? AND name=?",
@@ -40,6 +42,48 @@ class AliasManager:
         ) as cur:
             rows = await cur.fetchall()
         return {row["name"]: row["body"] for row in rows}
+
+    # --- Alias de Servidor ---
+    async def get_server_alias(self, guild_id: int, name: str) -> str | None:
+        async with self.db.conn.execute(
+            "SELECT body FROM aliases WHERE user_id IS NULL AND guild_id=? AND name=?",
+            (guild_id, name.lower())
+        ) as cur:
+            row = await cur.fetchone()
+        return row["body"] if row else None
+
+    async def add_server_alias(self, guild_id: int, name: str, body: str) -> None:
+        await self.db.conn.execute(
+            "INSERT INTO aliases (user_id, guild_id, name, body) VALUES (NULL, ?, ?, ?) "
+            "ON CONFLICT(user_id, guild_id, name) DO UPDATE SET body=excluded.body",
+            (guild_id, name.lower(), body)
+        )
+        await self.db.conn.commit()
+
+    async def remove_server_alias(self, guild_id: int, name: str) -> bool:
+        cur = await self.db.conn.execute(
+            "DELETE FROM aliases WHERE user_id IS NULL AND guild_id=? AND name=?",
+            (guild_id, name.lower())
+        )
+        await self.db.conn.commit()
+        return cur.rowcount > 0
+
+    async def list_server_aliases(self, guild_id: int) -> dict[str, str]:
+        async with self.db.conn.execute(
+            "SELECT name, body FROM aliases WHERE user_id IS NULL AND guild_id=?",
+            (guild_id,)
+        ) as cur:
+            rows = await cur.fetchall()
+        return {row["name"]: row["body"] for row in rows}
+
+    # --- Variables de Servidor ---
+    async def get_server_vars(self, guild_id: int) -> dict[str, str]:
+        async with self.db.conn.execute(
+            "SELECT name, value FROM servervars WHERE guild_id=?",
+            (guild_id,)
+        ) as cur:
+            rows = await cur.fetchall()
+        return {row["name"]: row["value"] for row in rows}
 
 
 class Aliases(commands.Cog):
@@ -120,7 +164,7 @@ class Aliases(commands.Cog):
             body = body[len(prefix):]
 
         await self.bot.alias_manager.add_alias(ctx.author.id, ctx.guild.id, name, body)
-        await ctx.reply(f"✅ Alias `!{name}` creado. Al usarlo, ejecutará: `!{body}` (puedes añadir argumentos extra al final).")
+        await ctx.reply(f"✅ Alias `!{name}` creado. Al usarlo, ejecutará: `!{body}`.")
 
     @alias_group.command(name="del", aliases=["remove", "delete"])
     async def alias_del(self, ctx: commands.Context, name: str):
@@ -138,6 +182,90 @@ class Aliases(commands.Cog):
             return
         lines = [f"`!{k}` → `!{v}`" for k, v in aliases.items()]
         await ctx.reply("**Tus Aliases:**\n" + "\n".join(lines))
+
+    # ---- !servalias --------------------------------------------------
+    @commands.group(name="servalias", invoke_without_command=True)
+    @commands.has_guild_permissions(manage_guild=True)
+    async def servalias_group(self, ctx: commands.Context):
+        lang = await self.bot.get_user_lang(ctx.author.id)
+        await ctx.reply(t(lang, "sa_help"))
+
+    @servalias_group.command(name="add")
+    @commands.has_guild_permissions(manage_guild=True)
+    async def servalias_add(self, ctx: commands.Context, name: str, *, body: str):
+        lang = await self.bot.get_user_lang(ctx.author.id)
+        prefix = self.bot.command_prefix
+        if body.startswith(prefix):
+            body = body[len(prefix):]
+
+        await self.bot.alias_manager.add_server_alias(ctx.guild.id, name, body)
+        await ctx.reply(t(lang, "sa_added", name=name))
+
+    @servalias_group.command(name="del", aliases=["remove", "delete"])
+    @commands.has_guild_permissions(manage_guild=True)
+    async def servalias_del(self, ctx: commands.Context, name: str):
+        lang = await self.bot.get_user_lang(ctx.author.id)
+        ok = await self.bot.alias_manager.remove_server_alias(ctx.guild.id, name)
+        if ok:
+            await ctx.reply(t(lang, "sa_removed", name=name))
+        else:
+            await ctx.reply("❌ Alias no encontrado.")
+
+    @servalias_group.command(name="list")
+    @commands.has_guild_permissions(manage_guild=True)
+    async def servalias_list(self, ctx: commands.Context):
+        lang = await self.bot.get_user_lang(ctx.author.id)
+        aliases = await self.bot.alias_manager.list_server_aliases(ctx.guild.id)
+        if not aliases:
+            return await ctx.reply(t(lang, "sa_none"))
+        lines = [f"`!{k}` → `!{v}`" for k, v in aliases.items()]
+        await ctx.reply(t(lang, "sa_list", aliases="\n".join(lines)))
+
+    # ---- !servervar --------------------------------------------------
+    @commands.group(name="servervar", invoke_without_command=True)
+    @commands.has_guild_permissions(manage_guild=True)
+    async def servervar_group(self, ctx: commands.Context):
+        lang = await self.bot.get_user_lang(ctx.author.id)
+        await ctx.reply(t(lang, "sv_help"))
+
+    @servervar_group.command(name="set")
+    @commands.has_guild_permissions(manage_guild=True)
+    async def servervar_set(self, ctx: commands.Context, name: str, *, value: str):
+        lang = await self.bot.get_user_lang(ctx.author.id)
+        if " " in name:
+            return await ctx.reply(t(lang, "sv_invalid_name"))
+            
+        await self.bot.db.conn.execute(
+            "INSERT INTO servervars (guild_id, name, value) VALUES (?, ?, ?) "
+            "ON CONFLICT(guild_id, name) DO UPDATE SET value=excluded.value",
+            (ctx.guild.id, name.lower(), value)
+        )
+        await self.bot.db.conn.commit()
+        await ctx.reply(t(lang, "sv_set", name=name, value=value))
+
+    @servervar_group.command(name="del", aliases=["remove", "delete"])
+    @commands.has_guild_permissions(manage_guild=True)
+    async def servervar_del(self, ctx: commands.Context, name: str):
+        lang = await self.bot.get_user_lang(ctx.author.id)
+        cur = await self.bot.db.conn.execute(
+            "DELETE FROM servervars WHERE guild_id=? AND name=?",
+            (ctx.guild.id, name.lower())
+        )
+        await self.bot.db.conn.commit()
+        if cur.rowcount > 0:
+            await ctx.reply(t(lang, "sv_removed", name=name))
+        else:
+            await ctx.reply("❌ Variable no encontrada.")
+
+    @servervar_group.command(name="list")
+    @commands.has_guild_permissions(manage_guild=True)
+    async def servervar_list(self, ctx: commands.Context):
+        lang = await self.bot.get_user_lang(ctx.author.id)
+        svars = await self.bot.alias_manager.get_server_vars(ctx.guild.id)
+        if not svars:
+            return await ctx.reply(t(lang, "sv_none"))
+        lines = [f"`{{{k}}}` = {v}" for k, v in svars.items()]
+        await ctx.reply(t(lang, "sv_list", vars="\n".join(lines)))
 
 
 async def setup(bot: commands.Bot) -> None:

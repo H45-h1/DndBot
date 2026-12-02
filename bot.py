@@ -4,7 +4,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import os
-
+import re
 import discord
 from discord.ext import commands
 from dotenv import load_dotenv
@@ -18,7 +18,6 @@ from data.srd_manager import SRDManager
 load_dotenv()
 TOKEN = os.getenv("DISCORD_TOKEN")
 PREFIX = os.getenv("DISCORD_PREFIX", "!")
-# Limpieza por si el usuario puso comillas en el .env
 PREFIX = PREFIX.strip("\"'")
 DB_PATH = os.getenv("DATABASE_PATH", "bot.db")
 
@@ -76,27 +75,39 @@ class DnDBot(commands.Bot):
         if message.author.bot:
             return
 
-        # Lógica de Aliases blindada
+        # 1. Reemplazo de Variables de Servidor (ej. {bendicion})
+        if message.guild and "{" in message.content:
+            svars = await self.alias_manager.get_server_vars(message.guild.id)
+            if svars:
+                def replacer(match):
+                    return svars.get(match.group(1), match.group(0))
+                # Regex que busca {nombre_variable}
+                message.content = re.sub(r"\{([a-zA-Z0-9_]+)\}", replacer, message.content)
+
+        # 2. Reemplazo de Alias (Usuario o Servidor)
         if message.content.startswith(self.command_prefix):
             try:
                 content = message.content[len(self.command_prefix):]
                 cmd_name = content.split(" ", 1)[0].lower()
                 guild_id = message.guild.id if message.guild else 0
                 
-                # Si el alias existe, lo reemplazamos
-                if self.alias_manager:
-                    alias_body = await self.alias_manager.get_alias(message.author.id, guild_id, cmd_name)
-                    if alias_body:
-                        args = content.split(" ", 1)[1] if " " in content else ""
-                        new_content = f"{self.command_prefix}{alias_body}"
-                        if args:
-                            new_content += f" {args}"
-                        message.content = new_content
+                # Buscar Alias de Usuario
+                alias_body = await self.alias_manager.get_alias(message.author.id, guild_id, cmd_name)
+                
+                # Si no hay, buscar Alias de Servidor
+                if not alias_body and guild_id:
+                    alias_body = await self.alias_manager.get_server_alias(guild_id, cmd_name)
+
+                if alias_body:
+                    args = content.split(" ", 1)[1] if " " in content else ""
+                    new_content = f"{self.command_prefix}{alias_body}"
+                    if args:
+                        new_content += f" {args}"
+                    message.content = new_content
             except Exception as e:
                 log.error(f"Error processing alias: {e}")
-                # No detenemos el flujo, permitimos que se procese el comando original
 
-        # ESTO ES VITAL: Procesa el comando (ya sea original o reemplazado por alias)
+        # 3. Procesar el comando final
         await self.process_commands(message)
 
     async def on_ready(self) -> None:

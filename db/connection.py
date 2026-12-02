@@ -27,7 +27,7 @@ CREATE TABLE IF NOT EXISTS combats (
 
 CREATE TABLE IF NOT EXISTS aliases (
     id        INTEGER PRIMARY KEY AUTOINCREMENT,
-    user_id   INTEGER,
+    user_id   INTEGER, -- Nullable para permitir aliases de servidor
     guild_id  INTEGER,
     name      TEXT NOT NULL,
     body      TEXT NOT NULL,
@@ -41,6 +41,13 @@ CREATE TABLE IF NOT EXISTS cvars (
     name          TEXT    NOT NULL,
     value         TEXT    NOT NULL,
     UNIQUE(user_id, character_id, name)
+);
+
+CREATE TABLE IF NOT EXISTS servervars (
+    guild_id INTEGER NOT NULL,
+    name     TEXT NOT NULL,
+    value    TEXT NOT NULL,
+    PRIMARY KEY (guild_id, name)
 );
 
 CREATE TABLE IF NOT EXISTS user_settings (

@@ -52,7 +52,15 @@ STRINGS = {
         "about_text": "**DnDBot**\nA standalone D&D 5e bot (Avrae Clone) without external APIs.\nWritten in Python 3.11+ using discord.py.",
         "multiline_desc": "Runs each line as a separate command.",
         "desc_set": "✅ Description updated for **{name}**.", "portrait_set": "✅ Portrait updated for **{name}**.",
-        "transferred": "✅ Character **{name}** transferred to {target}.", "no_char_transfer": "❌ You don't have that character."
+        "transferred": "✅ Character **{name}** transferred to {target}.", "no_char_transfer": "❌ You don't have that character.",
+        
+        "sa_help": "**Server Aliases**\n`!servalias add <name> <command>` · `!servalias del <name>` · `!servalias list`",
+        "sa_added": "✅ Server alias `!{name}` created.", "sa_removed": "🗑️ Server alias `!{name}` removed.",
+        "sa_list": "**Server Aliases:**\n{aliases}", "sa_none": "No server aliases found.",
+        "sv_help": "**Server Variables**\n`!servervar set <name> <value>` · `!servervar del <name>` · `!servervar list`",
+        "sv_set": "✅ Server variable `{{{name}}}` set to `{value}`.", "sv_removed": "🗑️ Server variable `{name}` removed.",
+        "sv_list": "**Server Variables:**\n{vars}", "sv_none": "No server variables found.",
+        "sv_invalid_name": "❌ Variable names cannot contain spaces."
     },
     "es": {
         "roll_adv": "*Ventaja*", "roll_dis": "*Desventaja*", "roll_dice": "Dados",
@@ -104,7 +112,15 @@ STRINGS = {
         "about_text": "**DnDBot**\nUn bot de D&D 5e independiente (Clon de Avrae) sin APIs externas.\nHecho en Python 3.11+ usando discord.py.",
         "multiline_desc": "Ejecuta cada línea como un comando separado.",
         "desc_set": "✅ Descripción actualizada para **{name}**.", "portrait_set": "✅ Retrato actualizado para **{name}**.",
-        "transferred": "✅ Personaje **{name}** transferido a {target}.", "no_char_transfer": "❌ No tienes ese personaje."
+        "transferred": "✅ Personaje **{name}** transferido a {target}.", "no_char_transfer": "❌ No tienes ese personaje.",
+        
+        "sa_help": "**Alias de Servidor**\n`!servalias add <nombre> <comando>` · `!servalias del <nombre>` · `!servalias list`",
+        "sa_added": "✅ Alias de servidor `!{name}` creado.", "sa_removed": "🗑️ Alias de servidor `!{name}` eliminado.",
+        "sa_list": "**Alias de Servidor:**\n{aliases}", "sa_none": "No hay alias de servidor.",
+        "sv_help": "**Variables de Servidor**\n`!servervar set <nombre> <valor>` · `!servervar del <nombre>` · `!servervar list`",
+        "sv_set": "✅ Variable de servidor `{{{name}}}` establecida a `{value}`.", "sv_removed": "🗑️ Variable de servidor `{name}` eliminada.",
+        "sv_list": "**Variables de Servidor:**\n{vars}", "sv_none": "No hay variables de servidor.",
+        "sv_invalid_name": "❌ El nombre de la variable no puede tener espacios."
     }
 }
 
