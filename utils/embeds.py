@@ -21,9 +21,12 @@ def roll_embed(result: RollResult, author: discord.abc.User | None = None, lang:
     embed = discord.Embed(title=title, color=color)
     if result.format_breakdown():
         embed.add_field(name=t(lang, "roll_dice"), value=result.format_breakdown(), inline=False)
-    line = f"## {result.total}"
+    
+    # AQUÍ ESTÁ LA CORRECCIÓN: Quitamos los ## y ponemos **
+    line = f"**{result.total}**"
     if result.crit == 1:  line += f"  {t(lang, 'roll_crit')}"
     elif result.crit == -1: line += f"  {t(lang, 'roll_fumble')}"
+    
     embed.add_field(name=t(lang, "roll_total"), value=line, inline=False)
     if author is not None:
         embed.set_footer(text=t(lang, "roll_by", author=author.display_name))
@@ -62,7 +65,6 @@ def character_sheet_embed(character: Character, is_active: bool = False, lang: s
     # Retrato
     if character.portrait_url:
         embed.set_thumbnail(url=character.portrait_url)
-        # Opcional: usar set_image si prefieres que sea más grande (pero ocupa mucho espacio)
 
     hp_line = f"{character.hp_current}/{character.hp_max} `{_hp_bar(character.hp_current, character.hp_max)}`"
     if character.hp_temp: hp_line += f" (+{character.hp_temp} temp)"
@@ -103,7 +105,6 @@ def character_sheet_embed(character: Character, is_active: bool = False, lang: s
         embed.add_field(name=t(lang, "sheet_counters"), value=cnt, inline=True)
     if character.weapon_masteries: embed.add_field(name=t(lang, "sheet_masteries"), value=", ".join(character.weapon_masteries), inline=True)
     
-    # Descripción
     if character.description:
         embed.add_field(name=t(lang, "sheet_desc"), value=character.description[:1024], inline=False)
     if character.notes:
