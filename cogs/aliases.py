@@ -162,6 +162,9 @@ class Aliases(commands.Cog):
         prefix = self.bot.command_prefix
         if body.startswith(prefix):
             body = body[len(prefix):]
+            
+        # LIMPIEZA DE COMILLAS
+        body = body.strip('"\'')
 
         await self.bot.alias_manager.add_alias(ctx.author.id, ctx.guild.id, name, body)
         await ctx.reply(f"✅ Alias `!{name}` creado. Al usarlo, ejecutará: `!{body}`.")
@@ -197,6 +200,9 @@ class Aliases(commands.Cog):
         prefix = self.bot.command_prefix
         if body.startswith(prefix):
             body = body[len(prefix):]
+            
+        # LIMPIEZA DE COMILLAS
+        body = body.strip('"\'')
 
         await self.bot.alias_manager.add_server_alias(ctx.guild.id, name, body)
         await ctx.reply(t(lang, "sa_added", name=name))
