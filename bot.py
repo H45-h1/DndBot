@@ -18,13 +18,24 @@ from data.srd_manager import SRDManager
 load_dotenv()
 TOKEN = os.getenv("DISCORD_TOKEN")
 PREFIX = os.getenv("DISCORD_PREFIX", "!")
+# Limpieza por si el usuario puso comillas en el .env
 PREFIX = PREFIX.strip("\"'")
 DB_PATH = os.getenv("DATABASE_PATH", "bot.db")
 
 INITIAL_COGS = [
-    "cogs.dice", "cogs.characters", "cogs.checks", "cogs.actions",
-    "cogs.combat", "cogs.aliases", "cogs.settings", "cogs.compendium",
-    "cogs.monster_actions", "cogs.pbp", "cogs.qol"
+    "cogs.dice", 
+    "cogs.characters", 
+    "cogs.checks", 
+    "cogs.actions",
+    "cogs.combat", 
+    "cogs.aliases", 
+    "cogs.settings", 
+    "cogs.compendium",
+    "cogs.monster_actions", 
+    "cogs.pbp", 
+    "cogs.qol",
+    "cogs.help",
+    "cogs.randchar"
 ]
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s")
@@ -77,12 +88,15 @@ class DnDBot(commands.Bot):
 
         # 1. Reemplazo de Variables de Servidor (ej. {bendicion})
         if message.guild and "{" in message.content:
-            svars = await self.alias_manager.get_server_vars(message.guild.id)
-            if svars:
-                def replacer(match):
-                    return svars.get(match.group(1), match.group(0))
-                # Regex que busca {nombre_variable}
-                message.content = re.sub(r"\{([a-zA-Z0-9_]+)\}", replacer, message.content)
+            try:
+                svars = await self.alias_manager.get_server_vars(message.guild.id)
+                if svars:
+                    def replacer(match):
+                        return svars.get(match.group(1), match.group(0))
+                    # Regex que busca {nombre_variable}
+                    message.content = re.sub(r"\{([a-zA-Z0-9_]+)\}", replacer, message.content)
+            except Exception as e:
+                log.error(f"Error processing server variables: {e}")
 
         # 2. Reemplazo de Alias (Usuario o Servidor)
         if message.content.startswith(self.command_prefix):
@@ -99,6 +113,9 @@ class DnDBot(commands.Bot):
                     alias_body = await self.alias_manager.get_server_alias(guild_id, cmd_name)
 
                 if alias_body:
+                    # LIMPIEZA DE COMILLAS POR SI ACASO
+                    alias_body = alias_body.strip('"\'')
+                    
                     args = content.split(" ", 1)[1] if " " in content else ""
                     new_content = f"{self.command_prefix}{alias_body}"
                     if args:

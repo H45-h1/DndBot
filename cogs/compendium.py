@@ -1,4 +1,4 @@
-"""cogs/compendium.py — Comandos de búsqueda en el SRD local."""
+"""cogs/compendium.py — Comandos de búsqueda en el SRD local (!monster, !spell, !item, !condition)."""
 from __future__ import annotations
 
 import discord
@@ -57,8 +57,10 @@ class Compendium(commands.Cog):
             embed.add_field(name=t(lang, "comp_skills"), value=", ".join(f"{translate_srd_term(lang, k.title())} {v:+d}" for k,v in mon["skills"].items()), inline=True)
         
         embed.add_field(name=t(lang, "comp_cr"), value=mon["cr"], inline=True)
-        if mon.get("senses"): embed.add_field(name=t(lang, "comp_senses"), value=translate_srd_term(lang, mon["senses"]), inline=False)
-        if mon.get("languages"): embed.add_field(name=t(lang, "comp_langs"), value=translate_srd_term(lang, mon["languages"]), inline=False)
+        if mon.get("senses"): 
+            embed.add_field(name=t(lang, "comp_senses"), value=translate_srd_term(lang, mon["senses"]), inline=False)
+        if mon.get("languages"): 
+            embed.add_field(name=t(lang, "comp_langs"), value=translate_srd_term(lang, mon["languages"]), inline=False)
 
         if mon.get("traits"):
             traits_str = "\n\n".join(f"**{trait['name']}**: {translate_srd_term(lang, trait['desc'])}" for trait in mon["traits"])
@@ -103,6 +105,41 @@ class Compendium(commands.Cog):
         embed.add_field(name=t(lang, "comp_components"), value=sp["components"], inline=False)
         embed.add_field(name="Descripción" if lang=="es" else "Description", value=translate_srd_term(lang, sp["desc"]), inline=False)
 
+        await ctx.reply(embed=embed)
+
+    @commands.command(name="item", aliases=["i"])
+    async def item(self, ctx: commands.Context, *, query: str = ""):
+        lang = await self.bot.get_user_lang(ctx.author.id)
+        if not query:
+            return await ctx.reply("Usage: `!item <name>`")
+
+        item = self.srd.get_item(query)
+        if not item:
+            return await ctx.reply(t(lang, "comp_not_found", query=query))
+
+        embed = discord.Embed(
+            title=t(lang, "comp_item_title", name=item["name"]),
+            description=t(lang, "comp_item_type", type=item.get("type", "Unknown"), rarity=item.get("rarity", "Unknown")),
+            color=0x9B59B6
+        )
+        embed.add_field(name="Descripción" if lang=="es" else "Description", value=translate_srd_term(lang, item["desc"]), inline=False)
+        await ctx.reply(embed=embed)
+
+    @commands.command(name="condition", aliases=["cond"])
+    async def condition(self, ctx: commands.Context, *, query: str = ""):
+        lang = await self.bot.get_user_lang(ctx.author.id)
+        if not query:
+            return await ctx.reply("Usage: `!condition <name>`")
+
+        cond = self.srd.get_condition(query)
+        if not cond:
+            return await ctx.reply(t(lang, "comp_not_found", query=query))
+
+        embed = discord.Embed(
+            title=t(lang, "comp_cond_title", name=cond["name"]),
+            description=translate_srd_term(lang, cond["desc"]),
+            color=0xED4245
+        )
         await ctx.reply(embed=embed)
 
 async def setup(bot: commands.Bot) -> None:
