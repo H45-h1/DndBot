@@ -1,6 +1,5 @@
 """bot.py — Discord bot entry point."""
 from __future__ import annotations
-
 import asyncio
 import logging
 import os
@@ -17,36 +16,30 @@ from data.srd_manager import SRDManager
 
 load_dotenv()
 TOKEN = os.getenv("DISCORD_TOKEN")
-PREFIX = os.getenv("DISCORD_PREFIX", "!")
-# Limpieza por si el usuario puso comillas en el .env
+PREFIX = os.getenv("DISCORD_PREFIX", "dnd!")
 PREFIX = PREFIX.strip("\"'")
 DB_PATH = os.getenv("DATABASE_PATH", "bot.db")
 
 INITIAL_COGS = [
-    "cogs.dice", 
-    "cogs.characters", 
-    "cogs.checks", 
-    "cogs.actions",
-    "cogs.combat", 
-    "cogs.aliases", 
-    "cogs.settings", 
-    "cogs.compendium",
-    "cogs.monster_actions", 
-    "cogs.pbp", 
-    "cogs.qol",
-    "cogs.help",
-    "cogs.randchar"
+    "cogs.dice", "cogs.characters", "cogs.checks", "cogs.actions",
+    "cogs.combat", "cogs.aliases", "cogs.settings", "cogs.compendium",
+    "cogs.monster_actions", "cogs.pbp", "cogs.qol", "cogs.help", "cogs.randchar"
 ]
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s")
 log = logging.getLogger("avrae_clone")
 
-
 class DnDBot(commands.Bot):
     def __init__(self) -> None:
         intents = discord.Intents.default()
         intents.message_content = True
-        super().__init__(command_prefix=PREFIX, intents=intents, help_command=None)
+        # Soporta tanto el prefijo como menciones al bot
+        super().__init__(
+            command_prefix=commands.when_mentioned_or(PREFIX), 
+            intents=intents, 
+            help_command=None,
+            allowed_mentions=discord.AllowedMentions.none() # Seguridad contra @everyone
+        )
         self.db = Database(DB_PATH)
         self.char_manager: CharacterManager | None = None
         self.combat_tracker: CombatTracker | None = None
@@ -56,8 +49,7 @@ class DnDBot(commands.Bot):
         self._lang_cache: dict[int, str] = {}
 
     async def get_user_lang(self, user_id: int) -> str:
-        if user_id in self._lang_cache:
-            return self._lang_cache[user_id]
+        if user_id in self._lang_cache: return self._lang_cache[user_id]
         async with self.db.conn.execute("SELECT lang FROM user_settings WHERE user_id=?", (user_id,)) as cur:
             row = await cur.fetchone()
         lang = row["lang"] if row else "en"
@@ -65,7 +57,7 @@ class DnDBot(commands.Bot):
         return lang
 
     async def setup_hook(self) -> None:
-        log.info(f"USING COMMAND PREFIX: '{self.command_prefix}'")
+        log.info(f"USING COMMAND PREFIX: '{PREFIX}'")
         await self.db.connect()
         self.char_manager = CharacterManager(self.db)
         self.combat_tracker = CombatTracker(self.db)
@@ -83,48 +75,38 @@ class DnDBot(commands.Bot):
                 log.error(f"FAILED to load {cog}: {e}")
 
     async def on_message(self, message: discord.Message) -> None:
-        if message.author.bot:
-            return
+        if message.author.bot: return
 
-        # 1. Reemplazo de Variables de Servidor (ej. {bendicion})
-        if message.guild and "{" in message.content:
-            try:
-                svars = await self.alias_manager.get_server_vars(message.guild.id)
-                if svars:
-                    def replacer(match):
-                        return svars.get(match.group(1), match.group(0))
-                    # Regex que busca {nombre_variable}
-                    message.content = re.sub(r"\{([a-zA-Z0-9_]+)\}", replacer, message.content)
-            except Exception as e:
-                log.error(f"Error processing server variables: {e}")
+        # Comprobación insensible a mayúsculas para el prefijo
+        prefix_lower = PREFIX.lower()
+        if message.content.lower().startswith(prefix_lower):
+            content = message.content[len(PREFIX):]
+            cmd_name = content.split(" ", 1)[0].lower()
+            guild_id = message.guild.id if message.guild else 0
 
-        # 2. Reemplazo de Alias (Usuario o Servidor)
-        if message.content.startswith(self.command_prefix):
             try:
-                content = message.content[len(self.command_prefix):]
-                cmd_name = content.split(" ", 1)[0].lower()
-                guild_id = message.guild.id if message.guild else 0
-                
-                # Buscar Alias de Usuario
+                # 1. Variables de Servidor
+                if message.guild and "{" in message.content:
+                    svars = await self.alias_manager.get_server_vars(message.guild.id)
+                    if svars:
+                        def replacer(match): return svars.get(match.group(1), match.group(0))
+                        message.content = re.sub(r"\{([a-zA-Z0-9_]+)\}", replacer, message.content)
+
+                # 2. Alias
                 alias_body = await self.alias_manager.get_alias(message.author.id, guild_id, cmd_name)
-                
-                # Si no hay, buscar Alias de Servidor
                 if not alias_body and guild_id:
                     alias_body = await self.alias_manager.get_server_alias(guild_id, cmd_name)
 
                 if alias_body:
-                    # LIMPIEZA DE COMILLAS POR SI ACASO
                     alias_body = alias_body.strip('"\'')
-                    
                     args = content.split(" ", 1)[1] if " " in content else ""
-                    new_content = f"{self.command_prefix}{alias_body}"
-                    if args:
-                        new_content += f" {args}"
+                    new_content = f"{PREFIX}{alias_body}"
+                    if args: new_content += f" {args}"
                     message.content = new_content
             except Exception as e:
-                log.error(f"Error processing alias: {e}")
+                log.error(f"Error processing alias/vars: {e}")
 
-        # 3. Procesar el comando final
+        # 3. Procesar el comando
         await self.process_commands(message)
 
     async def on_ready(self) -> None:
@@ -141,10 +123,8 @@ class DnDBot(commands.Bot):
         await self.db.close()
         await super().close()
 
-
 async def main() -> None:
-    if not TOKEN:
-        raise SystemExit("DISCORD_TOKEN is not set.")
+    if not TOKEN: raise SystemExit("DISCORD_TOKEN is not set.")
     bot = DnDBot()
     async with bot:
         await bot.start(TOKEN)

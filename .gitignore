@@ -1,17 +1,20 @@
-dnd_bot/
-├── bot.py (main entry)
-├── requirements.txt
-├── config.py (or .env)
-├── dice_engine.py
-├── parsers/
-│   ├── __init__.py
-│   └── flags.py
-├── db/
-│   ├── __init__.py
-│   └── connection.py
-├── cogs/
-│   ├── __init__.py
-│   └── dice.py
-└── utils/
-    ├── __init__.py
-    └── embeds.py
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Entorno virtual
+.venv/
+venv/
+env/
+
+# Variables de entorno
+.env
+
+# Base de datos local
+*.db
+*.sqlite
+*.sqlite3
+
+# Configuración de editores
+.vscode/
+.idea/

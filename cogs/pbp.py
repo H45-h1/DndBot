@@ -1,6 +1,5 @@
 """cogs/pbp.py — Utilidades de Play-by-Post y calidad de vida."""
 from __future__ import annotations
-
 import asyncio
 import discord
 from discord.ext import commands
@@ -19,11 +18,7 @@ class PBP(commands.Cog):
     @commands.command(name="about", aliases=["info"])
     async def about(self, ctx: commands.Context):
         lang = await self.bot.get_user_lang(ctx.author.id)
-        embed = discord.Embed(
-            title="DnDBot",
-            description=t(lang, "about_text"),
-            color=0x5865F2
-        )
+        embed = discord.Embed(title="DnDBot", description=t(lang, "about_text"), color=0x5865F2)
         await ctx.reply(embed=embed)
 
     @commands.command(name="br", aliases=["break"])
@@ -32,18 +27,18 @@ class PBP(commands.Cog):
 
     @commands.command(name="echo")
     async def echo(self, ctx: commands.Context, *, text: str):
-        await ctx.message.delete()
+        try: await ctx.message.delete()
+        except discord.errors.Forbidden: pass
         await ctx.send(text)
 
     @commands.command(name="techo")
     async def techo(self, ctx: commands.Context, seconds: int, *, text: str):
-        await ctx.message.delete()
+        try: await ctx.message.delete()
+        except discord.errors.Forbidden: pass
         msg = await ctx.send(text)
         await asyncio.sleep(seconds)
-        try:
-            await msg.delete()
-        except discord.NotFound:
-            pass
+        try: await msg.delete()
+        except discord.NotFound: pass
 
     @commands.command(name="embed")
     async def embed(self, ctx: commands.Context, *, args: str = ""):
@@ -53,17 +48,15 @@ class PBP(commands.Cog):
         title = parsed["flags"].get("title", "")
         desc = " ".join(parsed["positional"]) or parsed["flags"].get("desc", "")
         color_str = parsed["flags"].get("color", "blue")
-        
         colors = {"blue": 0x3498DB, "red": 0xE74C3C, "green": 0x2ECC71, "gold": 0xF1C40F, "purple": 0x9B59B6}
         color = colors.get(str(color_str).lower(), 0x5865F2)
 
         embed = discord.Embed(title=title, description=desc, color=color)
-        if parsed["flags"].get("footer"):
-            embed.set_footer(text=parsed["flags"]["footer"])
-        if parsed["flags"].get("image"):
-            embed.set_image(url=parsed["flags"]["image"])
+        if parsed["flags"].get("footer"): embed.set_footer(text=parsed["flags"]["footer"])
+        if parsed["flags"].get("image"): embed.set_image(url=parsed["flags"]["image"])
         
-        await ctx.message.delete()
+        try: await ctx.message.delete()
+        except discord.errors.Forbidden: pass
         await ctx.send(embed=embed)
 
 async def setup(bot: commands.Bot) -> None:
