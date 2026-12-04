@@ -11,7 +11,7 @@ from dotenv import load_dotenv
 from character_manager import CharacterManager
 from combat_tracker import CombatTracker
 from db.connection import Database
-from cogs.aliases import AliasManager
+from cogs.aliases import AliasManager  # <-- CORREGIDO
 from data.srd_manager import SRDManager
 
 load_dotenv()
@@ -23,7 +23,7 @@ DB_PATH = os.getenv("DATABASE_PATH", "bot.db")
 INITIAL_COGS = [
     "cogs.dice", "cogs.characters", "cogs.checks", "cogs.actions",
     "cogs.combat", "cogs.aliases", "cogs.settings", "cogs.compendium",
-    "cogs.monster_actions", "cogs.pbp", "cogs.qol", "cogs.help", "cogs.randchar"
+    "cogs.monster_actions", "cogs.pbp", "cogs.utility", "cogs.errors"
 ]
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s")
@@ -33,12 +33,11 @@ class DnDBot(commands.Bot):
     def __init__(self) -> None:
         intents = discord.Intents.default()
         intents.message_content = True
-        # Soporta tanto el prefijo como menciones al bot
         super().__init__(
-            command_prefix=commands.when_mentioned_or(PREFIX), 
+            command_prefix=self.get_prefix, 
             intents=intents, 
             help_command=None,
-            allowed_mentions=discord.AllowedMentions.none() # Seguridad contra @everyone
+            allowed_mentions=discord.AllowedMentions.none()
         )
         self.db = Database(DB_PATH)
         self.char_manager: CharacterManager | None = None
@@ -48,21 +47,31 @@ class DnDBot(commands.Bot):
         self._synced = False
         self._lang_cache: dict[int, str] = {}
 
+    async def get_prefix(self, message: discord.Message) -> str:
+        if not message.guild: return commands.when_mentioned_or(PREFIX)(self, message)
+        try:
+            async with self.db.conn.execute("SELECT prefix FROM server_settings WHERE guild_id=?", (message.guild.id,)) as cur:
+                row = await cur.fetchone()
+            if row and row["prefix"]: return commands.when_mentioned_or(row["prefix"])(self, message)
+        except Exception: pass
+        return commands.when_mentioned_or(PREFIX)(self, message)
+
     async def get_user_lang(self, user_id: int) -> str:
         if user_id in self._lang_cache: return self._lang_cache[user_id]
-        async with self.db.conn.execute("SELECT lang FROM user_settings WHERE user_id=?", (user_id,)) as cur:
-            row = await cur.fetchone()
-        lang = row["lang"] if row else "en"
+        try:
+            async with self.db.conn.execute("SELECT lang FROM user_settings WHERE user_id=?", (user_id,)) as cur:
+                row = await cur.fetchone()
+            lang = row["lang"] if row else "en"
+        except Exception: lang = "en"
         self._lang_cache[user_id] = lang
         return lang
 
     async def setup_hook(self) -> None:
-        log.info(f"USING COMMAND PREFIX: '{PREFIX}'")
+        log.info(f"USING DEFAULT PREFIX: '{PREFIX}'")
         await self.db.connect()
         self.char_manager = CharacterManager(self.db)
         self.combat_tracker = CombatTracker(self.db)
         self.alias_manager = AliasManager(self.db)
-        
         self.srd_manager = SRDManager()
         self.srd_manager.load_all()
         log.info("Loaded local SRD data.")
@@ -77,36 +86,35 @@ class DnDBot(commands.Bot):
     async def on_message(self, message: discord.Message) -> None:
         if message.author.bot: return
 
-        # Comprobación insensible a mayúsculas para el prefijo
-        prefix_lower = PREFIX.lower()
-        if message.content.lower().startswith(prefix_lower):
-            content = message.content[len(PREFIX):]
+        current_prefix = await self.get_prefix(message)
+        prefix_str = next((p for p in current_prefix if isinstance(p, str)), PREFIX) if isinstance(current_prefix, list) else current_prefix
+
+        if message.content.lower().startswith(prefix_str.lower()):
+            content = message.content[len(prefix_str):]
             cmd_name = content.split(" ", 1)[0].lower()
             guild_id = message.guild.id if message.guild else 0
 
             try:
-                # 1. Variables de Servidor
-                if message.guild and "{" in message.content:
+                if message.guild and "{" in message.content and hasattr(self, 'alias_manager'):
                     svars = await self.alias_manager.get_server_vars(message.guild.id)
                     if svars:
                         def replacer(match): return svars.get(match.group(1), match.group(0))
                         message.content = re.sub(r"\{([a-zA-Z0-9_]+)\}", replacer, message.content)
 
-                # 2. Alias
-                alias_body = await self.alias_manager.get_alias(message.author.id, guild_id, cmd_name)
-                if not alias_body and guild_id:
-                    alias_body = await self.alias_manager.get_server_alias(guild_id, cmd_name)
+                if hasattr(self, 'alias_manager'):
+                    alias_body = await self.alias_manager.get_alias(message.author.id, guild_id, cmd_name)
+                    if not alias_body and guild_id:
+                        alias_body = await self.alias_manager.get_server_alias(guild_id, cmd_name)
 
-                if alias_body:
-                    alias_body = alias_body.strip('"\'')
-                    args = content.split(" ", 1)[1] if " " in content else ""
-                    new_content = f"{PREFIX}{alias_body}"
-                    if args: new_content += f" {args}"
-                    message.content = new_content
+                    if alias_body:
+                        alias_body = alias_body.strip('"\'')
+                        args = content.split(" ", 1)[1] if " " in content else ""
+                        new_content = f"{prefix_str}{alias_body}"
+                        if args: new_content += f" {args}"
+                        message.content = new_content
             except Exception as e:
-                log.error(f"Error processing alias/vars: {e}")
+                log.error(f"Error procesando macros: {e}")
 
-        # 3. Procesar el comando
         await self.process_commands(message)
 
     async def on_ready(self) -> None:
@@ -116,8 +124,7 @@ class DnDBot(commands.Bot):
                 synced = await self.tree.sync()
                 log.info("Synced %d application commands", len(synced))
                 self._synced = True
-            except Exception as exc:
-                log.exception("Slash command sync failed: %s", exc)
+            except Exception as exc: log.exception("Slash command sync failed: %s", exc)
 
     async def close(self) -> None:
         await self.db.close()

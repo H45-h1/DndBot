@@ -1,12 +1,10 @@
-"""cogs/characters.py — Comandos de hoja (PHB 2024 + idiomas)."""
+"""cogs/characters.py — Comandos de hoja (PHB 2024 + wizard tolerante a errores)."""
 from __future__ import annotations
-
 import asyncio
 import json
 import re
 from io import BytesIO
 from typing import Optional
-
 import discord
 from discord import app_commands
 from discord.ext import commands
@@ -14,23 +12,14 @@ from discord.ext import commands
 from data.classes import CLASSES, resolve_class, subclass_options
 from data.species import SPECIES, resolve_species
 from data.backgrounds import BACKGROUNDS, resolve_background
-from data.constants import (
-    ABILITY_NAMES, CLASS_PRIORITY, POINT_BUY_BUDGET, STANDARD_ARRAY,
-    normalize_ability,
-)
+from data.constants import ABILITY_NAMES, CLASS_PRIORITY, POINT_BUY_BUDGET, STANDARD_ARRAY, normalize_ability
 from data.locales import t
 from dice_engine import DiceEngine
-from models.builder import (
-    apply_ac_default, apply_asi_from_background, apply_background,
-    apply_class, apply_species, assign_scores_by_priority,
-    full_rebuild, point_buy_cost, set_level,
-)
+from models.builder import apply_ac_default, apply_asi_from_background, apply_background, apply_class, apply_species, assign_scores_by_priority, full_rebuild, point_buy_cost, set_level
 from models.character import Character, ability_modifier, max_hp_for
 from utils.embeds import character_sheet_embed
 
-
 WIZARD_TIMEOUT = 180
-
 
 class Characters(commands.Cog):
     def __init__(self, bot: commands.Bot) -> None:
@@ -38,22 +27,12 @@ class Characters(commands.Cog):
         self.dice = DiceEngine()
 
     @property
-    def manager(self):
-        return self.bot.char_manager
+    def manager(self): return self.bot.char_manager
 
-    # ------------------------------------------------------------------
     @commands.group(name="char", invoke_without_command=True)
     async def char_group(self, ctx: commands.Context) -> None:
         lang = await self.bot.get_user_lang(ctx.author.id)
-        await ctx.reply(
-            "**Character Commands**\n"
-            "`!char create` · `!char quick` · `!char import` / `!char export`\n"
-            "`!char list` · `!char sheet` · `!char switch` · `!char delete`\n"
-            "`!char hp` · `!char temp` · `!char slot` · `!char counter`\n"
-            "`!char rebuild` · `!char setclass` · `!char setspecies` · `!char setbackground`\n"
-            "`!char specieschoice` · `!char levelup` · `!char subclass`\n"
-            "`!char atk add/remove/list` · `!char spell add/remove/list`"
-        )
+        await ctx.reply(t(lang, "char_help", prefix=ctx.clean_prefix))
 
     async def _prompt(self, ctx, text, *, allow_empty=False, default=""):
         lang = await self.bot.get_user_lang(ctx.author.id)
@@ -65,10 +44,10 @@ class Characters(commands.Cog):
                 timeout=WIZARD_TIMEOUT,
             )
         except asyncio.TimeoutError:
-            await ctx.reply(t(lang, "wiz_timeout"))
+            await ctx.reply(t(lang, "wiz_timeout", prefix=ctx.clean_prefix))
             return None
         content = msg.content.strip()
-        if content.lower() in ("cancel", "exit", "quit"):
+        if content.lower() in ("cancel", "cancelar", "exit", "quit"):
             await ctx.reply(t(lang, "wiz_cancelled"))
             return None
         if not content:
@@ -79,7 +58,6 @@ class Characters(commands.Cog):
     def _list_choices(items: dict) -> str:
         return ", ".join(f"`{k}`" for k in items.keys())
 
-    # ------------------------------------------------------------------
     @char_group.command(name="create")
     async def char_create(self, ctx, *, name: Optional[str] = None):
         lang = await self.bot.get_user_lang(ctx.author.id)
@@ -89,68 +67,70 @@ class Characters(commands.Cog):
             name = await self._prompt(ctx, t(lang, "wiz_name"))
             if not name: return
 
-        # Clase
-        await ctx.reply(t(lang, "wiz_class", options=self._list_choices(CLASSES)))
-        raw = await self._prompt(ctx, t(lang, "wiz_class_prompt"))
-        if not raw: return
-        cls = resolve_class(raw)
-        if not cls:
-            await ctx.reply(f"❌ Unknown class `{raw}`.")
-            return
+        # 1. Clase (Bucle hasta que sea válida)
+        while True:
+            await ctx.reply(t(lang, "wiz_class", options=self._list_choices(CLASSES)))
+            raw = await self._prompt(ctx, t(lang, "wiz_class_prompt"))
+            if not raw: return
+            cls = resolve_class(raw)
+            if cls: break
+            await ctx.reply(t(lang, "wiz_invalid_class"))
 
-        # Especie
-        await ctx.reply(t(lang, "wiz_species", options=self._list_choices(SPECIES)))
-        raw = await self._prompt(ctx, t(lang, "wiz_species_prompt"))
-        if not raw: return
-        sp = resolve_species(raw)
-        if not sp:
-            await ctx.reply(f"❌ Unknown species `{raw}`.")
-            return
+        # 2. Especie (Bucle)
+        while True:
+            await ctx.reply(t(lang, "wiz_species", options=self._list_choices(SPECIES)))
+            raw = await self._prompt(ctx, t(lang, "wiz_species_prompt"))
+            if not raw: return
+            sp = resolve_species(raw)
+            if sp: break
+            await ctx.reply(t(lang, "wiz_invalid_species"))
 
-        # Elección de especie
+        # 3. Elección de especie si aplica (Bucle)
         species_choice = ""
         sp_data = SPECIES[sp]
         if sp_data.choices:
-            options = ", ".join(f"`{k}` ({v.name_es})" for k, v in sp_data.choices.items())
-            await ctx.reply(t(lang, "wiz_species_choice", label=sp_data.choice_label, species=sp_data.name_es, options=options))
-            raw = await self._prompt(ctx, t(lang, "wiz_species_choice_prompt", label=sp_data.choice_label))
+            while True:
+                options = ", ".join(f"`{k}` ({v.name_es})" for k, v in sp_data.choices.items())
+                await ctx.reply(t(lang, "wiz_species_choice", label=sp_data.choice_label, species=sp_data.name_es, options=options))
+                raw = await self._prompt(ctx, t(lang, "wiz_species_choice_prompt", label=sp_data.choice_label))
+                if not raw: return
+                raw = raw.strip().lower()
+                if raw in sp_data.choices:
+                    species_choice = raw
+                    break
+                await ctx.reply(t(lang, "wiz_invalid_input"))
+
+        # 4. Trasfondo (Bucle)
+        while True:
+            await ctx.reply(t(lang, "wiz_bg", options=self._list_choices(BACKGROUNDS)))
+            raw = await self._prompt(ctx, t(lang, "wiz_bg_prompt"))
             if not raw: return
-            raw = raw.strip().lower()
-            if raw not in sp_data.choices:
-                await ctx.reply(f"❌ Invalid. Valid: {', '.join(sp_data.choices)}")
-                return
-            species_choice = raw
+            bg = resolve_background(raw)
+            if bg: break
+            await ctx.reply(t(lang, "wiz_invalid_bg"))
 
-        # Trasfondo
-        await ctx.reply(t(lang, "wiz_bg", options=self._list_choices(BACKGROUNDS)))
-        raw = await self._prompt(ctx, t(lang, "wiz_bg_prompt"))
-        if not raw: return
-        bg = resolve_background(raw)
-        if not bg:
-            await ctx.reply(f"❌ Unknown background `{raw}`.")
-            return
+        # 5. Nivel (Bucle)
+        while True:
+            raw = await self._prompt(ctx, t(lang, "wiz_level"), allow_empty=True, default="1")
+            if raw is None: return
+            try:
+                level = max(1, min(20, int(raw)))
+                break
+            except ValueError:
+                await ctx.reply(t(lang, "wiz_invalid_num"))
 
-        # Nivel
-        raw = await self._prompt(ctx, t(lang, "wiz_level"), allow_empty=True, default="1")
-        if raw is None: return
-        try:
-            level = max(1, min(20, int(raw)))
-        except ValueError:
-            await ctx.reply("❌ Level must be a number.")
-            return
-
-        # Método de características
-        await ctx.reply(t(lang, "wiz_method"))
-        method = await self._prompt(ctx, t(lang, "wiz_method_prompt"))
-        if not method: return
-        method = method.lower()
+        # 6. Método de características (Bucle)
+        while True:
+            await ctx.reply(t(lang, "wiz_method"))
+            method = await self._prompt(ctx, t(lang, "wiz_method_prompt"))
+            if not method: return
+            method = method.lower()
+            if method in ["standard", "pointbuy", "roll", "manual"]: break
+            await ctx.reply(t(lang, "wiz_invalid_input"))
 
         abilities: dict[str, int] = {}
         if method == "standard":
-            await ctx.reply(
-                f"Assign `{STANDARD_ARRAY}` to `{' '.join(CLASS_PRIORITY[cls])}` "
-                f"(class order). Type `default` or six abilities `str dex con int wis cha`."
-            )
+            await ctx.reply(f"Assign `{STANDARD_ARRAY}` to `{' '.join(CLASS_PRIORITY[cls])}` (class order). Type `default` or six abilities `str dex con int wis cha`.")
             order_raw = await self._prompt(ctx, "Order:", allow_empty=True, default="default")
             if order_raw is None: return
             abilities = assign_scores_by_priority(list(STANDARD_ARRAY), cls)
@@ -158,24 +138,23 @@ class Characters(commands.Cog):
                 abilities = self._apply_custom_order(order_raw, list(STANDARD_ARRAY))
                 if not abilities: return
         elif method == "pointbuy":
-            await ctx.reply("Enter six scores STR DEX CON INT WIS CHA, each 8–15, total cost ≤ 27.")
-            raw = await self._prompt(ctx, "Six scores (e.g. `15 14 13 12 10 8`):")
-            if not raw: return
-            try:
-                nums = [int(x) for x in raw.replace(",", " ").split()]
-                if len(nums) != 6: raise ValueError
-                abilities = dict(zip(ABILITY_NAMES, nums))
-                cost = point_buy_cost(abilities)
-                if cost > POINT_BUY_BUDGET:
-                    await ctx.reply(f"❌ Cost {cost} > {POINT_BUY_BUDGET}.")
-                    return
-            except (ValueError, TypeError):
-                await ctx.reply("❌ Need 6 integers 8–15.")
-                return
+            while True:
+                await ctx.reply("Enter six scores STR DEX CON INT WIS CHA, each 8–15, total cost ≤ 27.")
+                raw = await self._prompt(ctx, "Six scores (e.g. `15 14 13 12 10 8`):")
+                if not raw: return
+                try:
+                    nums = [int(x) for x in raw.replace(",", " ").split()]
+                    if len(nums) != 6: raise ValueError
+                    abilities = dict(zip(ABILITY_NAMES, nums))
+                    cost = point_buy_cost(abilities)
+                    if cost > POINT_BUY_BUDGET:
+                        await ctx.reply(f"❌ Cost {cost} > {POINT_BUY_BUDGET}. Try again.")
+                        continue
+                    break
+                except (ValueError, TypeError):
+                    await ctx.reply(t(lang, "wiz_invalid_num"))
         elif method == "roll":
-            rolls = []
-            for _ in range(6):
-                rolls.append(self.dice.roll("4d6kh1").total)
+            rolls = [self.dice.roll("4d6kh1").total for _ in range(6)]
             await ctx.reply(f"🎲 Rolled: **{sorted(rolls, reverse=True)}**")
             order_raw = await self._prompt(ctx, "Order (`default` or 6 abilities):", allow_empty=True, default="default")
             if order_raw is None: return
@@ -184,27 +163,33 @@ class Characters(commands.Cog):
                 abilities = self._apply_custom_order(order_raw, rolls)
                 if not abilities: return
         elif method == "manual":
-            raw = await self._prompt(ctx, "Six scores STR DEX CON INT WIS CHA (3–18, `16 14 13 12 10 8`):")
-            if not raw: return
-            try:
-                nums = [int(x) for x in raw.replace(",", " ").split()]
-                if len(nums) != 6 or any(not (3 <= n <= 18) for n in nums):
-                    raise ValueError
-                abilities = dict(zip(ABILITY_NAMES, nums))
-            except ValueError:
-                await ctx.reply("❌ Need 6 integers 3–18.")
-                return
-        else:
-            await ctx.reply(f"❌ Unknown method `{method}`.")
-            return
+            while True:
+                raw = await self._prompt(ctx, "Six scores STR DEX CON INT WIS CHA (3–18, `16 14 13 12 10 8`):")
+                if not raw: return
+                try:
+                    nums = [int(x) for x in raw.replace(",", " ").split()]
+                    if len(nums) != 6 or any(not (3 <= n <= 18) for n in nums): raise ValueError
+                    abilities = dict(zip(ABILITY_NAMES, nums))
+                    break
+                except ValueError:
+                    await ctx.reply(t(lang, "wiz_invalid_input"))
 
-        # ASI
+        # 7. ASI (Bucle)
         bg_data = BACKGROUNDS[bg]
-        await ctx.reply(t(lang, "wiz_asi", bg=bg_data.name_es))
-        asi_raw = await self._prompt(ctx, t(lang, "wiz_asi_prompt"))
-        if not asi_raw: return
-        dist = self._parse_asi(asi_raw)
-        if dist is None: return
+        while True:
+            await ctx.reply(t(lang, "wiz_asi", bg=bg_data.name_es))
+            asi_raw = await self._prompt(ctx, t(lang, "wiz_asi_prompt"))
+            if not asi_raw: return
+            dist = self._parse_asi(asi_raw)
+            if dist is not None:
+                try:
+                    # Validar que la suma sea 3 y el formato correcto
+                    test_ch = Character(abilities=abilities.copy())
+                    apply_asi_from_background(test_ch, dist)
+                    break
+                except ValueError:
+                    pass
+            await ctx.reply(t(lang, "wiz_invalid_input"))
 
         # Construir
         ch = Character(name=name, level=level, abilities=abilities)
@@ -218,14 +203,12 @@ class Characters(commands.Cog):
             ch.hp_max = max_hp_for(level, ch.hit_die, con_mod)
             ch.hp_current = ch.hp_max
         except ValueError as exc:
-            await ctx.reply(f"❌ {exc}")
-            return
+            return await ctx.reply(f"❌ {exc}")
 
         try:
             await self.manager.create(ctx.author.id, ch)
         except ValueError as exc:
-            await ctx.reply(f"❌ {exc}")
-            return
+            return await ctx.reply(f"❌ {exc}")
         await ctx.reply(embed=character_sheet_embed(ch, is_active=True, lang=lang))
 
     def _parse_asi(self, raw: str) -> list[tuple[str, int]] | None:
@@ -243,7 +226,6 @@ class Characters(commands.Cog):
         order = [normalize_ability(p) for p in parts]
         if any(o is None for o in order) or len(set(order)) != 6: return None
         return dict(zip(order, scores))
-
     # ------------------------------------------------------------------
     @char_group.command(name="quick")
     async def char_quick(self, ctx, name: str, class_key: str, species_key: str, bg_key: str, level: int = 1):
