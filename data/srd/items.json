@@ -1,20 +1,1424 @@
 [
   {
-    "name": "Potion of Healing",
-    "type": "Potion",
-    "rarity": "Common",
-    "desc": "You regain 2d4 + 2 hit points when you drink this potion. The potion's red liquid glimmers when agitated."
+    "name": "Abacus",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "An abacus."
   },
   {
-    "name": "Bag of Holding",
-    "type": "Wondrous Item",
-    "rarity": "Uncommon",
-    "desc": "This bag has an interior space considerably larger than its outside dimensions, roughly 2 feet in diameter at the mouth and 4 feet deep. The bag can hold up to 500 pounds, not exceeding a volume of 64 cubic feet."
+    "name": "Acid",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "As an action, you can splash the contents of this vial onto a creature within 5 feet of you or throw the vial up to 20 feet, shattering it on impact. In either case, make a ranged attack against a creature or object, treating the acid as an improvised weapon. On a hit, the target takes 2d6 acid damage."
   },
   {
-    "name": "Longsword +1",
-    "type": "Weapon (longsword)",
-    "rarity": "Uncommon",
-    "desc": "You have a +1 bonus to attack and damage rolls made with this magic weapon."
+    "name": "Acid (vial)",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "As an action, you can splash the contents of this vial onto a creature within 5 feet of you or throw the vial up to 20 feet, shattering it on impact. In either case, make a ranged attack against a creature or object, treating the acid as an improvised weapon. On a hit, the target takes 2d6 acid damage."
+  },
+  {
+    "name": "Alchemist's Fire (Flask)",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "This sticky, adhesive fluid ignites when exposed to air. As an action, you can throw this flask up to 20 feet, shattering it on impact. Make a ranged attack against a creature or object, treating the alchemist's fire as an improvised weapon. On a hit, the target takes 1d4 fire damage at the start of each of its turns. A creature can end this damage by using its action to make a DC 10 Dexterity check to extinguish the flames."
+  },
+  {
+    "name": "Alchemist's Supplies",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "These special tools include the items needed to pursue a craft or trade.\\n\\n\r\nProficiency with a set of artisan’s tools lets you add your proficiency bonus to any ability checks you make using the tools in your craft. Each type of artisan’s tools requires a separate proficiency."
+  },
+  {
+    "name": "Amulet",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "Can be used as a holy symbol."
+  },
+  {
+    "name": "Antitoxin (Vial)",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A creature that drinks this vial of liquid gains advantage on saving throws against poison for 1 hour. It confers no benefit to undead or constructs."
+  },
+  {
+    "name": "Arrow (bow)",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "An arrow for a bow."
+  },
+  {
+    "name": "Assassin's Blood",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A creature subjected to this poison must make a DC 10 Constitution saving throw. On a failed save, it takes 6 (1d12) poison damage and is poisoned for 24 hours. On a successful save, the creature takes half damage and isn't poisoned.\\n\\n\r\n\r\n**_Ingested._** A creature must swallow an entire dose of ingested poison to suffer its effects. The dose can be delivered in food or a liquid. You may decide that a partial dose has a reduced effect, such as allowing advantage on the saving throw or dealing only half damage on a failed save."
+  },
+  {
+    "name": "Backpack",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A backpack. Capacity: 1 cubic foot/30 pounds of gear."
+  },
+  {
+    "name": "Bagpipes",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "Several of the most common types of musical instruments are shown on the table as examples. If you have proficiency with a given musical instrument, you can add your proficiency bonus to any ability checks you make to play music with the instrument. A bard can use a musical instrument as a spellcasting focus. Each type of musical instrument requires a separate proficiency."
+  },
+  {
+    "name": "Ball Bearings (bag of 1000)",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "As an action, you can spill these tiny metal balls from their pouch to cover a level, square area that is 10 feet on a side. A creature moving across the covered area must succeed on a DC 10 Dexterity saving throw or fall prone. A creature moving through the area at half speed doesn't need to make the save."
+  },
+  {
+    "name": "Barrel",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A barrel. Capacity: 40 gallons liquid, 4 cubic feet solid."
+  },
+  {
+    "name": "Basket",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A basket. Capacity: 2 cubic feet/40 pounds of gear."
+  },
+  {
+    "name": "Battleaxe",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A battleaxe."
+  },
+  {
+    "name": "Bedroll",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A bedroll."
+  },
+  {
+    "name": "Bell",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A bell."
+  },
+  {
+    "name": "Blanket",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A blanket."
+  },
+  {
+    "name": "Block and Tackle",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A set of pulleys with a cable threaded through them and a hook to attach to objects, a block and tackle allows you to hoist up to four times the weight you can normally lift."
+  },
+  {
+    "name": "Blowgun",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A blowgun."
+  },
+  {
+    "name": "Blowgun needles",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "Needles to be fired with a blowgun."
+  },
+  {
+    "name": "Book",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A book might contain poetry, historical accounts, information pertaining to a particular field of lore, diagrams and notes on gnomish contraptions, or just about anything else that can be represented using text or pictures. A book of spells is a spellbook (described later in this section)."
+  },
+  {
+    "name": "Bottle, glass",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A glass bottle. Capacity: 1.5 pints liquid."
+  },
+  {
+    "name": "Breastplate",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "This armor consists of a fitted metal chest piece worn with supple leather. Although it leaves the legs and arms relatively unprotected, this armor provides good protection for the wearer's vital organs while leaving the wearer relatively unencumbered."
+  },
+  {
+    "name": "Brewer's Supplies",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "These special tools include the items needed to pursue a craft or trade.\\n\\n\r\nProficiency with a set of artisan’s tools lets you add your proficiency bonus to any ability checks you make using the tools in your craft. Each type of artisan’s tools requires a separate proficiency."
+  },
+  {
+    "name": "Bucket",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A bucket. Capacity: 3 gallons liquid, 1/2 cubic foot solid."
+  },
+  {
+    "name": "Burnt othur fumes",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A creature subjected to this poison must succeed on a DC 13 Constitution saving throw or take 10 (3d6) poison damage, and must repeat the saving throw at the start of each of its turns. On each successive failed save, the character takes 3 (1d6) poison damage. After three successful saves, the poison ends.\\n\\n**_Inhaled._** These poisons are powders or gases that take effect when inhaled. Blowing the powder or releasing the gas subjects creatures in a 5-foot cube to its effect. The resulting cloud dissipates immediately afterward. Holding one's breath is ineffective against inhaled poisons, as they affect nasal membranes, tear ducts, and other parts of the body."
+  },
+  {
+    "name": "Calligrapher's supplies",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "These special tools include the items needed to pursue a craft or trade.\\n\\n\r\nProficiency with a set of artisan’s tools lets you add your proficiency bonus to any ability checks you make using the tools in your craft. Each type of artisan’s tools requires a separate proficiency."
+  },
+  {
+    "name": "Caltrops (bag of 20)",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "As an action, you can spread a bag of caltrops to cover a square area that is 5 feet on a side. Any creature that enters the area must succeed on a DC 15 Dexterity saving throw or stop moving this turn and take 1 piercing damage. Taking this damage reduces the creature's walking speed by 10 feet until the creature regains at least 1 hit point. A creature moving through the area at half speed doesn't need to make the save."
+  },
+  {
+    "name": "Candle",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "For 1 hour, a candle sheds bright light in a 5-foot radius and dim light for an additional 5 feet."
+  },
+  {
+    "name": "Canvas",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "1 sq. yd. of canvas"
+  },
+  {
+    "name": "Carpenter's Tools",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "These special tools include the items needed to pursue a craft or trade.\\n\\n\r\nProficiency with a set of artisan’s tools lets you add your proficiency bonus to any ability checks you make using the tools in your craft. Each type of artisan’s tools requires a separate proficiency."
+  },
+  {
+    "name": "Carriage",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "Drawn vehicle."
+  },
+  {
+    "name": "Cart",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "Drawn vehicle"
+  },
+  {
+    "name": "Cartographer's Tools",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "These special tools include the items needed to pursue a craft or trade.\\n\\n\r\nProficiency with a set of artisan’s tools lets you add your proficiency bonus to any ability checks you make using the tools in your craft. Each type of artisan’s tools requires a separate proficiency."
+  },
+  {
+    "name": "Case, Crossbow Bolt",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "This wooden case can hold up to twenty crossbow bolts."
+  },
+  {
+    "name": "Case, Map or Scroll",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "This cylindrical leather case can hold up to ten rolled-up sheets of paper or five rolled-up sheets of parchment."
+  },
+  {
+    "name": "Chain (10 feet)",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A chain has 10 hit points. It can be burst with a successful DC 20 Strength check."
+  },
+  {
+    "name": "Chain mail",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "Made of interlocking metal rings, chain mail includes a layer of quilted fabric worn underneath the mail to prevent chafing and to cushion the impact of blows. The suit includes gauntlets."
+  },
+  {
+    "name": "Chain shirt",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "Made of interlocking metal rings, a chain shirt is worn between layers of clothing or leather. This armor offers modest protection to the wearer's upper body and allows the sound of the rings rubbing against one another to be muffled by outer layers."
+  },
+  {
+    "name": "Chalk (1 piece)",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A piece of chalk."
+  },
+  {
+    "name": "Chariot",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "Drawn vehicle."
+  },
+  {
+    "name": "Chest",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A chest. Capacity: 12 cubic feet/300 pounds of gear."
+  },
+  {
+    "name": "Chicken",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "One chicken"
+  },
+  {
+    "name": "Cinnamon",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "1lb of cinnamon"
+  },
+  {
+    "name": "Climber's Kit",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A climber's kit includes special pitons, boot tips, gloves, and a harness. You can use the climber's kit as an action to anchor yourself; when you do, you can't fall more than 25 feet from the point where you anchored yourself, and you can't climb more than 25 feet away from that point without undoing the anchor."
+  },
+  {
+    "name": "Clothes, Common",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "Common clothes."
+  },
+  {
+    "name": "Clothes, costume",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A costume."
+  },
+  {
+    "name": "Clothes, fine",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "Fine clothing."
+  },
+  {
+    "name": "Clothes, traveler's",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "Traveler's clothing."
+  },
+  {
+    "name": "Cloves",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "1lb of cloves."
+  },
+  {
+    "name": "Club",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A club"
+  },
+  {
+    "name": "Cobbler's Tools",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "These special tools include the items needed to pursue a craft or trade.\\n\\n\r\nProficiency with a set of artisan’s tools lets you add your proficiency bonus to any ability checks you make using the tools in your craft. Each type of artisan’s tools requires a separate proficiency."
+  },
+  {
+    "name": "Component Pouch",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A component pouch is a small, watertight leather belt pouch that has compartments to hold all the material components and other special items you need to cast your spells, except for those components that have a specific cost (as indicated in a spell's description)."
+  },
+  {
+    "name": "Cook's utensils",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "These special tools include the items needed to pursue a craft or trade.\\n\\n\r\nProficiency with a set of artisan’s tools lets you add your proficiency bonus to any ability checks you make using the tools in your craft. Each type of artisan’s tools requires a separate proficiency."
+  },
+  {
+    "name": "Copper",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "1lb of copper."
+  },
+  {
+    "name": "Copper Piece",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "One silver piece is worth ten copper pieces, which are common among laborers and beggars. A single copper piece buys a candle, a torch, or a piece of chalk."
+  },
+  {
+    "name": "Cotton Cloth",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "1 sq. yd. of cotton cloth."
+  },
+  {
+    "name": "Cow",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "One cow."
+  },
+  {
+    "name": "Crawler mucus",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "This poison must be harvested from a dead or incapacitated crawler. A creature subjected to this poison must succeed on a DC 13 Constitution saving throw or be poisoned for 1 minute. The poisoned creature is paralyzed. The creature can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success.\\n\\n\r\n**_Contact._** Contact poison can be smeared on an object and remains potent until it is touched or washed off. A creature that touches contact poison with exposed skin suffers its effects."
+  },
+  {
+    "name": "Crossbow bolt",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "Bolts to be used in a crossbow."
+  },
+  {
+    "name": "Crossbow, hand",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A hand crossbow."
+  },
+  {
+    "name": "Crossbow, heavy",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A heavy crossbow"
+  },
+  {
+    "name": "Crossbow, light",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A light crossbow."
+  },
+  {
+    "name": "Crowbar",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "Using a crowbar grants advantage to Strength checks where the crowbar's leverage can be applied."
+  },
+  {
+    "name": "Crystal",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "Can be used as an arcane focus."
+  },
+  {
+    "name": "Dagger",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A dagger."
+  },
+  {
+    "name": "Dart",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A dart."
+  },
+  {
+    "name": "Dice set",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "This item encompasses a wide range of game pieces, including dice and decks of cards (for games such as Three-­‐‑Dragon Ante). A few common examples appear on the Tools table, but other kinds of gaming sets exist. If you are proficient with a gaming set, you can add your proficiency bonus to ability checks you make to play a game with that set. Each type of gaming set requires a separate proficiency."
+  },
+  {
+    "name": "Disguise kit",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "This pouch of cosmetics, hair dye, and small props lets you create disguises that change your physical appearance. Proficiency with this kit lets you add your proficiency bonus to any ability checks you make to create a visual disguise."
+  },
+  {
+    "name": "Drow poison",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "This poison is typically made only by the drow, and only in a place far removed from sunlight. A creature subjected to this poison must succeed on a DC 13 Constitution saving throw or be poisoned for 1 hour. If the saving throw fails by 5 or more, the creature is also unconscious while poisoned in this way. The creature wakes up if it takes damage or if another creature takes an action to shake it awake.\r\n\\n\\n**_Injury._** Injury poison can be applied to weapons, ammunition, trap components, and other objects that deal piercing or slashing damage and remains potent until delivered through a wound or washed off. A creature that takes piercing or slashing damage from an object coated with the poison is exposed to its effects."
+  },
+  {
+    "name": "Drum",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "Several of the most common types of musical instruments are shown on the table as examples. If you have proficiency with a given musical instrument, you can add your proficiency bonus to any ability checks you make to play music with the instrument. A bard can use a musical instrument as a spellcasting focus. Each type of musical instrument requires a separate proficiency."
+  },
+  {
+    "name": "Dulcimer",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "Several of the most common types of musical instruments are shown on the table as examples. If you have proficiency with a given musical instrument, you can add your proficiency bonus to any ability checks you make to play music with the instrument. A bard can use a musical instrument as a spellcasting focus. Each type of musical instrument requires a separate proficiency."
+  },
+  {
+    "name": "Electrum Piece",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "In addition, unusual coins made of other precious metals sometimes appear in treasure hoards. The electrum piece (ep) and the platinum piece (pp) originate from fallen empires and lost kingdoms, and they sometimes arouse suspicion and skepticism when used in transactions. An electrum piece is worth five silver pieces, and a platinum piece is worth ten gold pieces."
+  },
+  {
+    "name": "Emblem",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "Can be used as a holy symbol."
+  },
+  {
+    "name": "Essense of either",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A creature subjected to this poison must succeed on a DC 15 Constitution saving throw or become poisoned for 8 hours. The poisoned creature is unconscious. The creature wakes up if it takes damage or if another creature takes an action to shake it awake.\\n\\n**_Inhaled._** These poisons are powders or gases that take effect when inhaled. Blowing the powder or releasing the gas subjects creatures in a 5-foot cube to its effect. The resulting cloud dissipates immediately afterward. Holding one's breath is ineffective against inhaled poisons, as they affect nasal membranes, tear ducts, and other parts of the body."
+  },
+  {
+    "name": "Fishing Tackle",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "This kit includes a wooden rod, silken line, corkwood bobbers, steel hooks, lead sinkers, velvet lures, and narrow netting."
+  },
+  {
+    "name": "Flail",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A flail."
+  },
+  {
+    "name": "Flask or tankard",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "For drinking. Capacity: 1 pint liquid."
+  },
+  {
+    "name": "Flour",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "1lb of flour"
+  },
+  {
+    "name": "Flute",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "Several of the most common types of musical instruments are shown on the table as examples. If you have proficiency with a given musical instrument, you can add your proficiency bonus to any ability checks you make to play music with the instrument. A bard can use a musical instrument as a spellcasting focus. Each type of musical instrument requires a separate proficiency."
+  },
+  {
+    "name": "Forgery kit",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "This small box contains a variety of papers and parchments, pens and inks, seals and sealing wax, gold and silver leaf, and other supplies necessary to create convincing forgeries of physical documents. \\n\\nProficiency with this kit lets you add your proficiency bonus to any ability checks you make to create a physical forgery of a document."
+  },
+  {
+    "name": "Galley",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A waterborne vehicle. Speed 4 mph"
+  },
+  {
+    "name": "Ginger",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "1lb of Ginger."
+  },
+  {
+    "name": "Glaive",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A glaive."
+  },
+  {
+    "name": "Glassblower's Tools",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "These special tools include the items needed to pursue a craft or trade.\\n\\n\r\nProficiency with a set of artisan’s tools lets you add your proficiency bonus to any ability checks you make using the tools in your craft. Each type of artisan’s tools requires a separate proficiency."
+  },
+  {
+    "name": "Goat",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "One goat."
+  },
+  {
+    "name": "Gold",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "1lb of gold."
+  },
+  {
+    "name": "Gold Piece",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "With one gold piece, a character can buy a bedroll, 50 feet of good rope, or a goat. A skilled (but not exceptional) artisan can earn one gold piece a day. The gold piece is the standard unit of measure for wealth, even if the coin itself is not commonly used. When merchants discuss deals that involve goods or services worth hundreds or thousands of gold pieces, the transactions don't usually involve the exchange of individual coins. Rather, the gold piece is a standard measure of value, and the actual exchange is in gold bars, letters of credit, or valuable goods."
+  },
+  {
+    "name": "Grappling hook",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A grappling hook."
+  },
+  {
+    "name": "Greataxe",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A greataxe."
+  },
+  {
+    "name": "Greatclub",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A greatclub."
+  },
+  {
+    "name": "Greatsword",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A great sword."
+  },
+  {
+    "name": "Halberd",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A halberd."
+  },
+  {
+    "name": "Half plate",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "Half plate consists of shaped metal plates that cover most of the wearer's body. It does not include leg protection beyond simple greaves that are attached with leather straps."
+  },
+  {
+    "name": "Hammer",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A hammer."
+  },
+  {
+    "name": "Hammer, sledge",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A sledgehammer"
+  },
+  {
+    "name": "Handaxe",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A handaxe."
+  },
+  {
+    "name": "Healer's Kit",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "This kit is a leather pouch containing bandages, salves, and splints. The kit has ten uses. As an action, you can expend one use of the kit to stabilize a creature that has 0 hit points, without needing to make a Wisdom (Medicine) check."
+  },
+  {
+    "name": "Herbalism Kit",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "This kit contains a variety of instruments such as clippers, mortar and pestle, and pouches and vials used by herbalists to create remedies and potions. Proficiency with this kit lets you add your proficiency bonus to any ability checks you make to identify or apply herbs. Also, proficiency with this kit is required to create antitoxin and potions of healing."
+  },
+  {
+    "name": "Hide Armor",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "This crude armor consists of thick furs and pelts. It is commonly worn by barbarian tribes, evil humanoids, and other folk who lack access to the tools and materials needed to create better armor."
+  },
+  {
+    "name": "Holy Water (flask)",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "As an action, you can splash the contents of this flask onto a creature within 5 feet of you or throw it up to 20 feet, shattering it on impact.In either case, make a ranged attack against a target creature, treating the holy water as an improvised weapon. If the target is a fiend or undead, it takes 2d6 radiant damage.\\n\\nA cleric or paladin may create holy water by performing a special ritual. The ritual takes 1 hour to perform, uses 25 gp worth of powdered silver, and requires the caster to expend a 1st-­‐‑level spell slot."
+  },
+  {
+    "name": "Horn",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "Several of the most common types of musical instruments are shown on the table as examples. If you have proficiency with a given musical instrument, you can add your proficiency bonus to any ability checks you make to play music with the instrument. A bard can use a musical instrument as a spellcasting focus. Each type of musical instrument requires a separate proficiency."
+  },
+  {
+    "name": "Hourglass",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "An hourglass."
+  },
+  {
+    "name": "Hunting Trap",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "When you use your action to set it, this trap forms a saw-­‐‑toothed steel ring that snaps shut when a creature steps on a pressure plate in the center. The trap is affixed by a heavy chain to an immobile object, such as a tree or a spike driven into the ground. A creature that steps on the plate must succeed on a DC 13 Dexterity saving throw or take 1d4 piercing damage and stop moving. Thereafter, until the creature breaks free of the trap, its movement is limited by the length of the chain (typically 3 feet long). A creature can use its action to make a DC 13 Strength check, freeing itself or another creature within its reach on a success. Each failed check deals 1 piercing damage to the trapped creature."
+  },
+  {
+    "name": "Ink (1 ounce bottle)",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A bottle of ink."
+  },
+  {
+    "name": "Ink pen",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A pen for writing with ink."
+  },
+  {
+    "name": "Iron",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "1lb of iron."
+  },
+  {
+    "name": "Javelin",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A javelin"
+  },
+  {
+    "name": "Jeweler's Tools",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "These special tools include the items needed to pursue a craft or trade.\\n\\n\r\nProficiency with a set of artisan’s tools lets you add your proficiency bonus to any ability checks you make using the tools in your craft. Each type of artisan’s tools requires a separate proficiency."
+  },
+  {
+    "name": "Jug or pitcher",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "For drinking a lot. Capacity: 1 gallon liquid."
+  },
+  {
+    "name": "Keelboat",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "Waterborne vehicle. Speed is 1mph."
+  },
+  {
+    "name": "Ladder (10-foot)",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A 10 foot ladder."
+  },
+  {
+    "name": "Lamp",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A lamp casts bright light in a 15-foot radius and dim light for an additional 30 feet. Once lit, it burns for 6 hours on a flask (1 pint) of oil."
+  },
+  {
+    "name": "Lamp oil (flask)",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "Oil usually comes in a clay flask that holds 1 pint. As an action, you can splash the oil in this flask onto a creature within 5 feet of you or throw it up to 20 feet, shattering it on impact. Make a ranged attack against a target creature or object, treating the oil as an improvised weapon. On a hit, the target is covered in oil. If the target takes any fire damage before the oil dries (after 1 minute), the target takes an additional 5 fire damage from the burning oil. You can also pour a flask of oil on the ground to cover a 5-­foot‑square area, provided that the surface is level. If lit, the oil burns for 2 rounds and deals 5 fire damage to any creature that enters the area or ends its turn in the area. A creature can take this damage only once per turn."
+  },
+  {
+    "name": "Lance",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A lance.\r\n\r\nYou have disadvantage when you use a lance to attack a target within 5 feet of you. Also, a lance requires two hands to wield when you aren't mounted."
+  },
+  {
+    "name": "Lantern, Bullseye",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A bullseye lantern casts bright light in a 60-­‐‑foot cone and dim light for an additional 60 feet. Once lit, it burns for 6 hours on a flask (1 pint) of oil."
+  },
+  {
+    "name": "Lantern, Hooded",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A hooded lantern casts bright light in a 30-­‐‑foot radius and dim light for an additional 30 feet. Once lit, it burns for 6 hours on a flask (1 pint) of oil. As an action, you can lower the hood, reducing the light to dim light in a 5-­‐‑foot radius."
+  },
+  {
+    "name": "Leather Armor",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "The breastplate and shoulder protectors of this armor are made of leather that has been stiffened by being boiled in oil. The rest of the armor is made of softer and more flexible materials."
+  },
+  {
+    "name": "Leatherworker's Tools",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "These special tools include the items needed to pursue a craft or trade.\\n\\n\r\nProficiency with a set of artisan’s tools lets you add your proficiency bonus to any ability checks you make using the tools in your craft. Each type of artisan’s tools requires a separate proficiency."
+  },
+  {
+    "name": "Light hammer",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A light hammer."
+  },
+  {
+    "name": "Linen",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "1 sq. yd. of linen."
+  },
+  {
+    "name": "Lock",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A key is provided with the lock. Without the key, a creature proficient with thieves’ tools can pick this lock with a successful DC 15 Dexterity check. Your GM may decide that better locks are available for higher prices."
+  },
+  {
+    "name": "Longbow",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A longbow."
+  },
+  {
+    "name": "Longship",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "Waterborne vehicle. Speed 3mph."
+  },
+  {
+    "name": "Longsword",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A longsword"
+  },
+  {
+    "name": "Lute",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "Several of the most common types of musical instruments are shown on the table as examples. If you have proficiency with a given musical instrument, you can add your proficiency bonus to any ability checks you make to play music with the instrument. A bard can use a musical instrument as a spellcasting focus. Each type of musical instrument requires a separate proficiency."
+  },
+  {
+    "name": "Lyre",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "Several of the most common types of musical instruments are shown on the table as examples. If you have proficiency with a given musical instrument, you can add your proficiency bonus to any ability checks you make to play music with the instrument. A bard can use a musical instrument as a spellcasting focus. Each type of musical instrument requires a separate proficiency."
+  },
+  {
+    "name": "Mace",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A mace."
+  },
+  {
+    "name": "Magnifying Glass",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "This lens allows a closer look at small objects. It is also useful as a substitute for flint and steel when starting fires. Lighting a fire with a magnifying glass requires light as bright as sunlight to focus, tinder to ignite, and about 5 minutes for the fire to ignite. A magnifying glass grants advantage on any ability check made to appraise or inspect an item that is small or highly detailed."
+  },
+  {
+    "name": "Malice",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A creature subjected to this poison must succeed on a DC 15 Constitution saving throw or become poisoned for 1 hour. The poisoned creature is blinded.\\n\\n**_Inhaled._** These poisons are powders or gases that take effect when inhaled. Blowing the powder or releasing the gas subjects creatures in a 5-foot cube to its effect. The resulting cloud dissipates immediately afterward. Holding one's breath is ineffective against inhaled poisons, as they affect nasal membranes, tear ducts, and other parts of the body."
+  },
+  {
+    "name": "Manacles",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "These metal restraints can bind a Small or Medium creature. Escaping the manacles requires a successful DC 20 Dexterity check. Breaking them requires a successful DC 20 Strength check. Each set of manacles comes with one key. Without the key, a creature proficient with thieves’ tools can pick the manacles’ lock with a successful DC 15 Dexterity check. Manacles have 15 hit points."
+  },
+  {
+    "name": "Mason's Tools",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "These special tools include the items needed to pursue a craft or trade.\\n\\n\r\nProficiency with a set of artisan’s tools lets you add your proficiency bonus to any ability checks you make using the tools in your craft. Each type of artisan’s tools requires a separate proficiency."
+  },
+  {
+    "name": "Maul",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A maul."
+  },
+  {
+    "name": "Mess Kit",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "This tin box contains a cup and simple cutlery. The box clamps together, and one side can be used as a cooking pan and the other as a plate or shallow bowl."
+  },
+  {
+    "name": "Midnight tears",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A creature that ingests this poison suffers no effect until the stroke of midnight. If the poison has not been neutralized before then, the creature must succeed on a DC 17 Constitution saving throw, taking 31 (9d6) poison damage on a failed save, or half as much damage on a successful one.\\n\\n **_Ingested._** A creature must swallow an entire dose of ingested poison to suffer its effects. The dose can be delivered in food or a liquid. You may decide that a partial dose has a reduced effect, such as allowing advantage on the saving throw or dealing only half damage on a failed save."
+  },
+  {
+    "name": "Mirror, steel",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A mirror."
+  },
+  {
+    "name": "Morningstar",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A morningstar"
+  },
+  {
+    "name": "Navigator's tools",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "This set of instruments is used for navigation at sea. Proficiency with navigator's tools lets you chart a ship's course and follow navigation charts. In addition, these tools allow you to add your proficiency bonus to any ability check you make to avoid getting lost at sea."
+  },
+  {
+    "name": "Net",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A net.\r\n\r\nA Large or smaller creature hit by a net is restrained until it is freed. A net has no effect on creatures that are formless, or creatures that are Huge or larger. A creature can use its action to make a DC 10 Strength check, freeing itself or another creature within its reach on a success. Dealing 5 slashing damage to the net (AC 10) also frees the creature without harming it, ending the effect and destroying the net.\r\n\r\nWhen you use an action, bonus action, or reaction to attack with a net, you can make only one attack regardless of the number of attacks you can normally make."
+  },
+  {
+    "name": "Oil of taggit",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A creature subjected to this poison must succeed on a DC 13 Constitution saving throw or become poisoned for 24 hours. The poisoned creature is unconscious. The creature wakes up if it takes damage.\\n\\n **_Contact._** Contact poison can be smeared on an object and remains potent until it is touched or washed off. A creature that touches contact poison with exposed skin suffers its effects."
+  },
+  {
+    "name": "Orb",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "Can be used as an Arcane Focus."
+  },
+  {
+    "name": "Ox",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "One ox."
+  },
+  {
+    "name": "Padded Armor",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "Padded armor consists of quilted layers of cloth and batting."
+  },
+  {
+    "name": "Painter's Supplies",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "These special tools include the items needed to pursue a craft or trade.\\n\\n\r\nProficiency with a set of artisan’s tools lets you add your proficiency bonus to any ability checks you make using the tools in your craft. Each type of artisan’s tools requires a separate proficiency."
+  },
+  {
+    "name": "Pale tincture",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A creature subjected to this poison must succeed on a DC 16 Constitution saving throw or take 3 (1d6) poison damage and become poisoned. The poisoned creature must repeat the saving throw every 24 hours, taking 3 (1d6) poison damage on a failed save. Until this poison ends, the damage the poison deals can't be healed by any means. After seven successful saving throws, the effect ends and the creature can heal normally. \\n\\n **_Ingested._** A creature must swallow an entire dose of ingested poison to suffer its effects. The dose can be delivered in food or a liquid. You may decide that a partial dose has a reduced effect, such as allowing advantage on the saving throw or dealing only half damage on a failed save."
+  },
+  {
+    "name": "Pan flute",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "Several of the most common types of musical instruments are shown on the table as examples. If you have proficiency with a given musical instrument, you can add your proficiency bonus to any ability checks you make to play music with the instrument. A bard can use a musical instrument as a spellcasting focus. Each type of musical instrument requires a separate proficiency."
+  },
+  {
+    "name": "Paper (one sheet)",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A sheet of paper"
+  },
+  {
+    "name": "Parchment (one sheet)",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A sheet of parchment"
+  },
+  {
+    "name": "Pepper",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "1lb of pepper."
+  },
+  {
+    "name": "Perfume (vial)",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A vial of perfume."
+  },
+  {
+    "name": "Pick, miner's",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A pick for mining."
+  },
+  {
+    "name": "Pig",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "One pig."
+  },
+  {
+    "name": "Pike",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A pike."
+  },
+  {
+    "name": "Piton",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A piton for climbing."
+  },
+  {
+    "name": "Plate Armor",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "Plate consists of shaped, interlocking metal plates to cover the entire body. A suit of plate includes gauntlets, heavy leather boots, a visored helmet, and thick layers of padding underneath the armor. Buckles and straps distribute the weight over the body."
+  },
+  {
+    "name": "Platinum",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "1 lb. of platinum."
+  },
+  {
+    "name": "Platinum Piece",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "In addition, unusual coins made of other precious metals sometimes appear in treasure hoards. The electrum piece (ep) and the platinum piece (pp) originate from fallen empires and lost kingdoms, and they sometimes arouse suspicion and skepticism when used in transactions. An electrum piece is worth five silver pieces, and a platinum piece is worth ten gold pieces."
+  },
+  {
+    "name": "Playing card set",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "This item encompasses a wide range of game pieces, including dice and decks of cards (for games such as Three-­‐‑Dragon Ante). A few common examples appear on the Tools table, but other kinds of gaming sets exist. If you are proficient with a gaming set, you can add your proficiency bonus to ability checks you make to play a game with that set. Each type of gaming set requires a separate proficiency."
+  },
+  {
+    "name": "Poison, Basic",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "You can use the poison in this vial to coat one slashing or piercing weapon or up to three pieces of ammunition. Applying the poison takes an action. A creature hit by the poisoned weapon or ammunition must make a DC 10 Constitution saving throw or take 1d4 poison damage. Once applied, the poison retains potency for 1 minute before drying."
+  },
+  {
+    "name": "Poisoner's kit",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A poisoner’s kit includes the vials, chemicals, and other equipment necessary for the creation of poisons. Proficiency with this kit lets you add your proficiency bonus to any ability checks you make to craft or use poisons."
+  },
+  {
+    "name": "Pole (10-foot)",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A 10 foot pole."
+  },
+  {
+    "name": "Pot, iron",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "An iron pot. Capacity: 1 gallon liquid."
+  },
+  {
+    "name": "Potter's tools",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "These special tools include the items needed to pursue a craft or trade.\\n\\n\r\nProficiency with a set of artisan’s tools lets you add your proficiency bonus to any ability checks you make using the tools in your craft. Each type of artisan’s tools requires a separate proficiency."
+  },
+  {
+    "name": "Pouch",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A cloth or leather pouch can hold up to 20 sling bullets or 50 blowgun needles, among other things. A compartmentalized pouch for holding spell components is called a component pouch (described earlier in this section).\r\nCapacity: 1/5 cubic foot/6 pounds of gear."
+  },
+  {
+    "name": "Purple worm poison",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "This poison must be harvested from a dead or incapacitated purple worm. A creature subjected to this poison must make a DC 19 Constitution saving throw, taking 42 (12d6) poison damage on a failed save, or half as much damage on a successful one.\r\n\\n\\n\r\n**_Injury._** Injury poison can be applied to weapons, ammunition, trap components, and other objects that deal piercing or slashing damage and remains potent until delivered through a wound or washed off. A creature that takes piercing or slashing damage from an object coated with the poison is exposed to its effects."
+  },
+  {
+    "name": "Quarterstaff",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A quarterstaff."
+  },
+  {
+    "name": "Quiver",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A quiver can hold up to 20 arrows."
+  },
+  {
+    "name": "Ram, Portable",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "You can use a portable ram to break down doors. When doing so, you gain a +4 bonus on the Strength check. One other character can help you use the ram, giving you advantage on this check."
+  },
+  {
+    "name": "Rapier",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A rapier."
+  },
+  {
+    "name": "Rations (1 day)",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "Rations consist of dry foods suitable for extended travel, including jerky, dried fruit, hardtack, and nuts."
+  },
+  {
+    "name": "Reliquary",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "Can be used as a holy symbol."
+  },
+  {
+    "name": "Ring mail",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "This armor is leather armor with heavy rings sewn into it. The rings help reinforce the armor against blows from swords and axes. Ring mail is inferior to chain mail, and it's usually worn only by those who can't afford better armor."
+  },
+  {
+    "name": "Robes",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "Robes, for wearing."
+  },
+  {
+    "name": "Rod",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "Can be used as an arcane focus."
+  },
+  {
+    "name": "Rope, hempen (50 feet)",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "Rope, whether made of hemp or silk, has 2 hit points and can be burst with a DC 17 Strength check."
+  },
+  {
+    "name": "Rope, silk (50 feet)",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "Rope, whether made of hemp or silk, has 2 hit points and can be burst with a DC 17 Strength check."
+  },
+  {
+    "name": "Rowboat",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "Waterborne vehicle. Speed 1.5mph"
+  },
+  {
+    "name": "Sack",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A sack. Capacity: 1 cubic foot/30 pounds of gear."
+  },
+  {
+    "name": "Saffron",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "1lb of saffron."
+  },
+  {
+    "name": "Sailing Ship",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "Waterborne vehicle. Speed 2mph"
+  },
+  {
+    "name": "Salt",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "1lb of salt."
+  },
+  {
+    "name": "Scale mail",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "This armor consists of a coat and leggings (and perhaps a separate skirt) of leather covered with overlapping pieces of metal, much like the scales of a fish. The suit includes gauntlets."
+  },
+  {
+    "name": "Scale, Merchant's",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A scale includes a small balance, pans, and a suitable assortment of weights up to 2 pounds. With it, you can measure the exact weight of small objects, such as raw precious metals or trade goods, to help determine their worth."
+  },
+  {
+    "name": "Scimitar",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A scimitar."
+  },
+  {
+    "name": "Sealing wax",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "For sealing written letters."
+  },
+  {
+    "name": "Serpent venom",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "This poison must be harvested from a dead or incapacitated giant poisonous snake. A creature subjected to this poison must succeed on a DC 11 Constitution saving throw, taking 10 (3d6) poison damage on a failed save, or half as much damage on a successful one.\r\n\\n\\n\r\n**_Injury._** Injury poison can be applied to weapons, ammunition, trap components, and other objects that deal piercing or slashing damage and remains potent until delivered through a wound or washed off. A creature that takes piercing or slashing damage from an object coated with the poison is exposed to its effects."
+  },
+  {
+    "name": "Shawm",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "Several of the most common types of musical instruments are shown on the table as examples. If you have proficiency with a given musical instrument, you can add your proficiency bonus to any ability checks you make to play music with the instrument. A bard can use a musical instrument as a spellcasting focus. Each type of musical instrument requires a separate proficiency."
+  },
+  {
+    "name": "Sheep",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "One sheep."
+  },
+  {
+    "name": "Shield",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A shield is made from wood or metal and is carried in one hand. Wielding a shield increases your Armor Class by 2. You can benefit from only one shield at a time."
+  },
+  {
+    "name": "Shortbow",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A shortbow"
+  },
+  {
+    "name": "Shortsword",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A short sword."
+  },
+  {
+    "name": "Shovel",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A shovel."
+  },
+  {
+    "name": "Sickle",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A sickle."
+  },
+  {
+    "name": "Signal whistle",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "For signalling."
+  },
+  {
+    "name": "Signet Ring",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A ring with a signet on it."
+  },
+  {
+    "name": "Silk",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "1 sq. yd. of silk."
+  },
+  {
+    "name": "Silver",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "1lb of silver"
+  },
+  {
+    "name": "Silver Piece",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "One gold piece is worth ten silver pieces, the most prevalent coin among commoners. A silver piece buys a laborer's work for half a day, a flask of lamp oil, or a night's rest in a poor inn."
+  },
+  {
+    "name": "Sled",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "Drawn vehicle"
+  },
+  {
+    "name": "Sling",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A sling."
+  },
+  {
+    "name": "Sling bullets",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "Technically their cost is 20 for 4cp."
+  },
+  {
+    "name": "Smith's tools",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "These special tools include the items needed to pursue a craft or trade.\\n\\n\r\nProficiency with a set of artisan’s tools lets you add your proficiency bonus to any ability checks you make using the tools in your craft. Each type of artisan’s tools requires a separate proficiency."
+  },
+  {
+    "name": "Soap",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "For cleaning."
+  },
+  {
+    "name": "Spear",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A spear."
+  },
+  {
+    "name": "Spellbook",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "Essential for wizards, a spellbook is a leather-­‐‑bound tome with 100 blank vellum pages suitable for recording spells."
+  },
+  {
+    "name": "Spike, iron",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "An iron spike."
+  },
+  {
+    "name": "Splint Armor",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "This armor is made of narrow vertical strips of metal riveted to a backing of leather that is worn over cloth padding. Flexible chain mail protects the joints."
+  },
+  {
+    "name": "Sprig of mistletoe",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A sprig of mistletoe that can be used as a druidic focus."
+  },
+  {
+    "name": "Spyglass",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "Objects viewed through a spyglass are magnified to twice their size."
+  },
+  {
+    "name": "Staff",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "Can be used as an arcane focus."
+  },
+  {
+    "name": "Studded Leather Armor",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "Made from tough but flexible leather, studded leather is reinforced with close-set rivets or spikes."
+  },
+  {
+    "name": "Tent",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A simple and portable canvas shelter, a tent sleeps two."
+  },
+  {
+    "name": "Thieves' tools",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "This set of tools includes a small file, a set of lock picks, a small mirror mounted on a metal handle, a set of narrow-­‐‑bladed scissors, and a pair of pliers. Proficiency with these tools lets you add your proficiency bonus to any ability checks you make to disarm traps or open locks."
+  },
+  {
+    "name": "Tinderbox",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "This small container holds flint, fire steel, and tinder (usually dry cloth soaked in light oil) used to kindle a fire. Using it to light a torch—or anything else with abundant, exposed fuel—takes an action. Lighting any other fire takes 1 minute."
+  },
+  {
+    "name": "Tinker's tools",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "These special tools include the items needed to pursue a craft or trade.\\n\\n\r\nProficiency with a set of artisan’s tools lets you add your proficiency bonus to any ability checks you make using the tools in your craft. Each type of artisan’s tools requires a separate proficiency."
+  },
+  {
+    "name": "Torch",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A torch burns for 1 hour, providing bright light in a 20-­‐‑foot radius and dim light for an additional 20 feet. If you make a melee attack with a burning torch and hit, it deals 1 fire damage."
+  },
+  {
+    "name": "Torpor",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A creature subjected to this poison must succeed on a DC 15 Constitution saving throw or become poisoned for 4d6 hours. The poisoned creature is incapacitated.\r\n\\n\\n\r\n**_Ingested._** A creature must swallow an entire dose of ingested poison to suffer its effects. The dose can be delivered in food or a liquid. You may decide that a partial dose has a reduced effect, such as allowing advantage on the saving throw or dealing only half damage on a failed save."
+  },
+  {
+    "name": "Totem",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "Can be used as a druidic focus."
+  },
+  {
+    "name": "Trident",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A trident."
+  },
+  {
+    "name": "Truth serum",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A creature subjected to this poison must succeed on a DC 11 Constitution saving throw or become poisoned for 1 hour. The poisoned creature can't knowingly speak a lie, as if under the effect of a zone of truth spell.\r\n\\n\\n\r\n**_Ingested._** A creature must swallow an entire dose of ingested poison to suffer its effects. The dose can be delivered in food or a liquid. You may decide that a partial dose has a reduced effect, such as allowing advantage on the saving throw or dealing only half damage on a failed save."
+  },
+  {
+    "name": "Vial",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "For holding liquids. Capacity: 4 ounces liquid."
+  },
+  {
+    "name": "Viol",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "Several of the most common types of musical instruments are shown on the table as examples. If you have proficiency with a given musical instrument, you can add your proficiency bonus to any ability checks you make to play music with the instrument. A bard can use a musical instrument as a spellcasting focus. Each type of musical instrument requires a separate proficiency."
+  },
+  {
+    "name": "Wagon",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "Drawn vehicle."
+  },
+  {
+    "name": "Wand",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "Can be used as an arcane focus."
+  },
+  {
+    "name": "War pick",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A war pick."
+  },
+  {
+    "name": "Warhammer",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A warhammer."
+  },
+  {
+    "name": "Warship",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "Waterborne vehicle. Speed 2.5mph"
+  },
+  {
+    "name": "Waterskin",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "For drinking. 5lb is the full weight. Capacity: 4 pints liquid."
+  },
+  {
+    "name": "Weaver's tools",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "These special tools include the items needed to pursue a craft or trade.\\n\\n\r\nProficiency with a set of artisan’s tools lets you add your proficiency bonus to any ability checks you make using the tools in your craft. Each type of artisan’s tools requires a separate proficiency."
+  },
+  {
+    "name": "Wheat",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "1 pound of wheat."
+  },
+  {
+    "name": "Whetstone",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "For sharpening."
+  },
+  {
+    "name": "Whip",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "A whip."
+  },
+  {
+    "name": "Woodcarver's tools",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "These special tools include the items needed to pursue a craft or trade.\\n\\n\r\nProficiency with a set of artisan’s tools lets you add your proficiency bonus to any ability checks you make using the tools in your craft. Each type of artisan’s tools requires a separate proficiency."
+  },
+  {
+    "name": "Wooden staff",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "Can be used as a druidic focus."
+  },
+  {
+    "name": "Wyvern poison",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "This poison must be harvested from a dead or incapacitated wyvern. A creature subjected to this poison must make a DC 15 Constitution saving throw, taking 24 (7d6) poison damage on a failed save, or half as much damage on a successful one.\r\n\\n\\n\r\n**_Injury._** Injury poison can be applied to weapons, ammunition, trap components, and other objects that deal piercing or slashing damage and remains potent until delivered through a wound or washed off. A creature that takes piercing or slashing damage from an object coated with the poison is exposed to its effects."
+  },
+  {
+    "name": "Yew wand",
+    "type": "Unknown",
+    "rarity": "Unknown",
+    "desc": "Can be used as a druidic focus."
   }
 ]
