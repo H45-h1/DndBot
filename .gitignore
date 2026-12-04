@@ -1,20 +1,46 @@
+# Python
 __pycache__/
 *.py[cod]
 *$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
 
-# Entorno virtual
+# Virtual environments
 .venv/
 venv/
 env/
+ENV/
 
-# Variables de entorno
+# Environment variables (NUNCA subir esto)
 .env
+.env.local
+.env.*.local
 
-# Base de datos local
+# Databases (datos locales)
 *.db
+*.db-journal
 *.sqlite
 *.sqlite3
 
-# Configuración de editores
+# IDE
 .vscode/
 .idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Raw SRD downloads (grandes, regenerables)
+data/srd/raw/
+
+# Test reports
+htmlcov/
+.coverage
+.pytest_cache/
