@@ -11,7 +11,7 @@ from dotenv import load_dotenv
 from character_manager import CharacterManager
 from combat_tracker import CombatTracker
 from db.connection import Database
-from cogs.aliases import AliasManager  # <-- CORREGIDO
+from cogs.aliases import AliasManager
 from data.srd_manager import SRDManager
 
 load_dotenv()
@@ -95,12 +95,32 @@ class DnDBot(commands.Bot):
             guild_id = message.guild.id if message.guild else 0
 
             try:
-                if message.guild and "{" in message.content and hasattr(self, 'alias_manager'):
-                    svars = await self.alias_manager.get_server_vars(message.guild.id)
-                    if svars:
-                        def replacer(match): return svars.get(match.group(1), match.group(0))
-                        message.content = re.sub(r"\{([a-zA-Z0-9_]+)\}", replacer, message.content)
+                # 1. Resolver Snippets y Variables de Servidor
+                if "{" in message.content and "}" in message.content:
+                    # Buscar todos los bloques {nombre}
+                    matches = re.findall(r"\{([a-zA-Z0-9_]+)\}", message.content)
+                    for name in set(matches):
+                        replacement = None
+                        
+                        # Buscar Snippet Personal
+                        if hasattr(self, 'alias_manager'):
+                            snippet = await self.alias_manager.get_snippet(message.author.id, guild_id, name)
+                            if snippet: replacement = snippet
+                            
+                            # Buscar Snippet de Servidor (si no hay personal)
+                            if not replacement and guild_id:
+                                snippet = await self.alias_manager.get_snippet(None, guild_id, name, is_server=True)
+                                if snippet: replacement = snippet
+                            
+                            # Buscar Variable de Servidor (si no hay snippet)
+                            if not replacement and guild_id:
+                                svars = await self.alias_manager.get_server_vars(guild_id)
+                                if name in svars: replacement = svars[name]
 
+                        if replacement:
+                            message.content = message.content.replace(f"{{{name}}}", replacement)
+
+                # 2. Resolver Alias
                 if hasattr(self, 'alias_manager'):
                     alias_body = await self.alias_manager.get_alias(message.author.id, guild_id, cmd_name)
                     if not alias_body and guild_id:
@@ -115,6 +135,7 @@ class DnDBot(commands.Bot):
             except Exception as e:
                 log.error(f"Error procesando macros: {e}")
 
+        # 3. Procesar el comando
         await self.process_commands(message)
 
     async def on_ready(self) -> None:
